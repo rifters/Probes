@@ -117,6 +117,31 @@ static uintptr_t root_function(uintptr_t address) {
     return 0;
 }
 
+static void report_candidate_bytes(HANDLE log, DWORD text_rva,
+                                   uintptr_t text_snapshot, DWORD text_size,
+                                   DWORD call_offset, unsigned int system_index) {
+    char line[256];
+    char bytes[96];
+    const DWORD context_start = call_offset >= 8 ? call_offset - 8 : 0;
+    const DWORD context_end =
+        call_offset + 16 < text_size ? call_offset + 16 : text_size;
+    DWORD cursor;
+    size_t written = 0;
+    for (cursor = context_start; cursor < context_end; ++cursor) {
+        const int n = snprintf(bytes + written, sizeof(bytes) - written,
+                               "%s%02X", cursor == context_start ? "" : " ",
+                               ((const unsigned char*)text_snapshot)[cursor]);
+        if (n < 0 || (size_t)n >= sizeof(bytes) - written) break;
+        written += (size_t)n;
+    }
+    snprintf(line, sizeof(line),
+             "Candidate %s: RVA 0x%08lx; E8-byte offset %lu in context; bytes: %s\r\n",
+             registry_system_names[system_index],
+             (unsigned long)(text_rva + call_offset),
+             (unsigned long)(call_offset - context_start), bytes);
+    log_line(log, line);
+}
+
 static void report_registry_systems(HANDLE log, uintptr_t base, DWORD image_size,
                                     uintptr_t text_snapshot, uintptr_t text_address,
                                     DWORD text_size,
@@ -161,6 +186,9 @@ static void report_registry_systems(HANDLE log, uintptr_t base, DWORD image_size
              ++system_index) {
             if (systems[system_index] && root == systems[system_index]) {
                 ++counts[system_index];
+                report_candidate_bytes(log, (DWORD)(text_address - base),
+                                       text_snapshot, text_size,
+                                       offset, system_index);
                 break;
             }
         }
@@ -215,7 +243,7 @@ static DWORD WINAPI run_diagnostic(void* unused) {
         OutputDebugStringA("Phase C diagnostic: cannot open log\n");
         return 1;
     }
-    log_line(log, "Phase C diagnostic 0.1.5\r\n");
+    log_line(log, "Phase C diagnostic 0.1.6\r\n");
     log_line(log, "Read-only scan; no hooks, chest reads, or game writes.\r\n");
 
     if (!game || !copy_memory(base, &dos, sizeof(dos)) ||
@@ -307,7 +335,7 @@ static DWORD WINAPI run_diagnostic(void* unused) {
 }
 
 __declspec(dllexport) const char* PhaseCDiagnosticVersion(void) {
-    return "0.1.5";
+    return "0.1.6";
 }
 
 BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID reserved) {
