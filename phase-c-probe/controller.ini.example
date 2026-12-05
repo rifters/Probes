@@ -1,5 +1,5 @@
 ; Add this block to the controller's controller.ini.
 ; The controller loads DLLs in file order and enforces its own novelty gate.
 [mod]
-path = phase-c-diagnostic-0.1.3.dll
+path = phase-c-diagnostic-0.1.4.dll
 id = phase-c-diagnostic

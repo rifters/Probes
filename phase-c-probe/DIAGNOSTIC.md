@@ -1,21 +1,21 @@
-# Phase C controller diagnostic 0.1.3
+# Phase C controller diagnostic 0.1.4
 
 This diagnostic checks that RiftedShroudController can load the DLL and that
-three signatures can be found in the loaded game. It also lists direct
-`ViewInit` call sites and whether those calls are inside the six client ECS
-systems Quick Deposit uses for registry capture. It does not read chest names,
-install hooks, write game memory, or change inventory. It has not yet been
-tested in-game.
+three signatures can be found in the loaded game. It also reports candidate
+`ViewInit` call bytes within the unwind ranges of the six client ECS systems
+Quick Deposit uses for registry capture. These are byte-level candidates, not
+disassembled calls. It does not read chest names, install hooks, write game
+memory, or change inventory.
 
 ## Install and test
 
 1. Back up `controller.ini` and `controller-registry.ini`.
-2. Put `phase-c-diagnostic-0.1.3.dll` alongside the controller's `dinput8.dll`.
+2. Put `phase-c-diagnostic-0.1.4.dll` alongside the controller's `dinput8.dll`.
 3. Add this block to `controller.ini`, without removing existing entries:
 
    ```ini
    [mod]
-   path = phase-c-diagnostic-0.1.3.dll
+   path = phase-c-diagnostic-0.1.4.dll
    id = phase-c-diagnostic
    ```
 
@@ -34,11 +34,9 @@ game build changed the catalog layout. A zero `ViewInit` call count means this
 diagnostic did not verify a usable registry-capture call site; no hook should be
 installed based on that log.
 
-The raw caller count and caller addresses help distinguish a missing direct
-call from an issue matching calls to their containing ECS functions. If raw
-callers are present but no system counts are non-zero, send the full log; that
-is evidence the current matching logic needs correction, not proof the registry
-route is absent.
+The `E8` counts are candidate bytes only. Do not treat them as verified direct
+calls without instruction decoding. The ranges identify where the named ECS
+systems live and help select a disassembly-based follow-up.
 
 To remove the diagnostic, exit the game, remove its `[mod]` block from
 `controller.ini`, and remove the DLL. Do not remove other mod entries.
