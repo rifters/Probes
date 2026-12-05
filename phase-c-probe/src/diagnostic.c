@@ -12,11 +12,11 @@ struct signature {
     const unsigned char* bytes;
     const char* mask;
     size_t size;
+    int function_start_adjustment;
 };
 
-static const unsigned char ui_loop[] = {
-    0x40,0x55,0x53,0x56,0x57,0x41,0x54,0x41,0x55,0x41,0x56,0x41,0x57,
-    0x48,0x8d,0x6c,0x24,0xe1,0x48,0x81,0xec,0xa8,0x00,0x00,0x00,
+static const unsigned char ui_loop_hit[] = {
+    0x48,0x81,0xec,0xa8,0x00,0x00,0x00,
     0x48,0x8d,0x81,0xb8,0x55,0x03,0x00
 };
 static const unsigned char view_init[] = {
@@ -29,12 +29,12 @@ static const unsigned char get_component[] = {
     0xcc,0xcc,0xcc,0xcc,0xcc,0xcc,0xcc,0xcc,0xcc,0x4c,0x8b,0xd1
 };
 static const struct signature signatures[] = {
-    {"UiCommandLoop (build 1317040)", ui_loop,
-     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", sizeof(ui_loop)},
+    {"UiCommandLoop updated F4 hit (function starts 18 bytes earlier)", ui_loop_hit,
+     "xxxxxxxxxxxxxx", sizeof(ui_loop_hit), -18},
     {"ViewInit (Quick Deposit reference)", view_init,
-     "xxxxxxxxxxxxxxxxxxxx", sizeof(view_init)},
+     "xxxxxxxxxxxxxxxxxxxx", sizeof(view_init), 0},
     {"GetEntityComponent", get_component,
-     "xxxxxxxxxx????xxxxxxxxxxxxxxxxxxxxx", sizeof(get_component)}
+     "xxxxxxxxxx????xxxxxxxxxxxxxxxxxxxxx", sizeof(get_component), 0}
 };
 
 static int copy_memory(uintptr_t address, void* output, SIZE_T length) {
@@ -85,7 +85,7 @@ static DWORD WINAPI run_diagnostic(void* unused) {
         OutputDebugStringA("Phase C diagnostic: cannot open log\n");
         return 1;
     }
-    log_line(log, "Phase C diagnostic 0.1.0\r\n");
+    log_line(log, "Phase C diagnostic 0.1.1\r\n");
     log_line(log, "Read-only signature scan; no hooks, chest reads, or game writes.\r\n");
 
     if (!game || !copy_memory(base, &dos, sizeof(dos)) ||
@@ -143,8 +143,11 @@ static DWORD WINAPI run_diagnostic(void* unused) {
         }
         matches = FindPattern(text, text_size, sig->bytes, sig->mask, sig->size);
         if (matches.count == 1) {
-            snprintf(line, sizeof(line), "%s: unique; hit RVA 0x%08lx\r\n",
-                     sig->name, (unsigned long)(text_rva + matches.first_offset));
+            const long hit_rva = (long)text_rva + (long)matches.first_offset;
+            const long start_rva = hit_rva + sig->function_start_adjustment;
+            snprintf(line, sizeof(line),
+                     "%s: unique; hit RVA 0x%08lx; function RVA 0x%08lx\r\n",
+                     sig->name, (unsigned long)hit_rva, (unsigned long)start_rva);
         } else {
             snprintf(line, sizeof(line), "%s: %llu matches; unavailable or ambiguous\r\n",
                      sig->name, (unsigned long long)matches.count);
@@ -158,7 +161,7 @@ static DWORD WINAPI run_diagnostic(void* unused) {
 }
 
 __declspec(dllexport) const char* PhaseCDiagnosticVersion(void) {
-    return "0.1.0";
+    return "0.1.1";
 }
 
 BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID reserved) {

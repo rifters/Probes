@@ -1,19 +1,20 @@
-# Phase C controller diagnostic 0.1.0
+# Phase C controller diagnostic 0.1.1
 
 This diagnostic checks that RiftedShroudController can load the DLL and that
 three signatures can be found in the loaded game. It does not read chest names,
-install hooks, write game memory, or change inventory. It has not yet been
-tested in-game.
+install hooks, write game memory, or change inventory. Version 0.1.1 updates
+the `UiCommandLoop` pattern to the relocated signature from the Phase A verdict.
+It has not yet been tested in-game.
 
 ## Install and test
 
 1. Back up `controller.ini` and `controller-registry.ini`.
-2. Put `phase-c-diagnostic.dll` alongside the controller's `dinput8.dll`.
+2. Put `phase-c-diagnostic-0.1.1.dll` alongside the controller's `dinput8.dll`.
 3. Add this block to `controller.ini`, without removing existing entries:
 
    ```ini
    [mod]
-   path = phase-c-diagnostic.dll
+   path = phase-c-diagnostic-0.1.1.dll
    id = phase-c-diagnostic
    ```
 
@@ -24,6 +25,8 @@ tested in-game.
    `controller-report.txt` and `phase-c-diagnostic.log` beside the DLL. Share
    the diagnostic log; the controller report may contain local paths, so
    remove any information you do not wish to share.
+
+DLL SHA-256: `50f232be30829a51e6e71a14e97a28670d97f42bc7f9648e2d62fef1077c2d3f`
 
 The diagnostic reads the game's loaded executable, not the on-disk executable.
 A missing signature can also mean another mod patched it. It is not proof of
