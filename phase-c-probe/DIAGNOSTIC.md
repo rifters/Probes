@@ -1,20 +1,20 @@
-# Phase C controller diagnostic 0.1.1
+# Phase C controller diagnostic 0.1.2
 
 This diagnostic checks that RiftedShroudController can load the DLL and that
-three signatures can be found in the loaded game. It does not read chest names,
-install hooks, write game memory, or change inventory. Version 0.1.1 updates
-the `UiCommandLoop` pattern to the relocated signature from the Phase A verdict.
-It has not yet been tested in-game.
+three signatures can be found in the loaded game. It also checks whether the six
+client ECS systems used by Quick Deposit are present and report their `ViewInit`
+call counts. It does not read chest names, install hooks, write game memory, or
+change inventory. It has not yet been tested in-game.
 
 ## Install and test
 
 1. Back up `controller.ini` and `controller-registry.ini`.
-2. Put `phase-c-diagnostic-0.1.1.dll` alongside the controller's `dinput8.dll`.
+2. Put `phase-c-diagnostic-0.1.2.dll` alongside the controller's `dinput8.dll`.
 3. Add this block to `controller.ini`, without removing existing entries:
 
    ```ini
    [mod]
-   path = phase-c-diagnostic-0.1.1.dll
+   path = phase-c-diagnostic-0.1.2.dll
    id = phase-c-diagnostic
    ```
 
@@ -26,11 +26,14 @@ It has not yet been tested in-game.
    the diagnostic log; the controller report may contain local paths, so
    remove any information you do not wish to share.
 
-DLL SHA-256: `50f232be30829a51e6e71a14e97a28670d97f42bc7f9648e2d62fef1077c2d3f`
+DLL SHA-256: `58d84cc74ad1830168f668ed35d59e4423f025187a5698413c84dfe34052ae76`
 
 The diagnostic reads the game's loaded executable, not the on-disk executable.
 A missing signature can also mean another mod patched it. It is not proof of
-an incompatible game by itself.
+an incompatible game by itself. A system listed as missing may mean the current
+game build changed the catalog layout. A zero `ViewInit` call count means this
+diagnostic did not verify a usable registry-capture call site; no hook should be
+installed based on that log.
 
 To remove the diagnostic, exit the game, remove its `[mod]` block from
 `controller.ini`, and remove the DLL. Do not remove other mod entries.
