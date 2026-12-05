@@ -1,21 +1,21 @@
-# Phase C controller diagnostic 0.1.4
+# Phase C controller diagnostic 0.1.5
 
 This diagnostic checks that RiftedShroudController can load the DLL and that
-three signatures can be found in the loaded game. It also reports candidate
-`ViewInit` call bytes within the unwind ranges of the six client ECS systems
-Quick Deposit uses for registry capture. These are byte-level candidates, not
-disassembled calls. It does not read chest names, install hooks, write game
-memory, or change inventory.
+three signatures can be found in the loaded game. It also groups candidate
+`ViewInit` call bytes by the six client ECS systems Quick Deposit uses for
+registry capture, following chained unwind entries in the same way its source
+does. These remain byte-level candidates, not disassembled calls. It does not
+read chest names, install hooks, write game memory, or change inventory.
 
 ## Install and test
 
 1. Back up `controller.ini` and `controller-registry.ini`.
-2. Put `phase-c-diagnostic-0.1.4.dll` alongside the controller's `dinput8.dll`.
+2. Put `phase-c-diagnostic-0.1.5.dll` alongside the controller's `dinput8.dll`.
 3. Add this block to `controller.ini`, without removing existing entries:
 
    ```ini
    [mod]
-   path = phase-c-diagnostic-0.1.4.dll
+   path = phase-c-diagnostic-0.1.5.dll
    id = phase-c-diagnostic
    ```
 
@@ -35,8 +35,8 @@ diagnostic did not verify a usable registry-capture call site; no hook should be
 installed based on that log.
 
 The `E8` counts are candidate bytes only. Do not treat them as verified direct
-calls without instruction decoding. The ranges identify where the named ECS
-systems live and help select a disassembly-based follow-up.
+calls without instruction decoding. Nonzero counts help identify which ECS
+systems contain likely call sites for follow-up disassembly.
 
 To remove the diagnostic, exit the game, remove its `[mod]` block from
 `controller.ini`, and remove the DLL. Do not remove other mod entries.

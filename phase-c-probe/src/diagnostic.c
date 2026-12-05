@@ -92,62 +92,89 @@ static uintptr_t find_system_function(uintptr_t base, DWORD image_size,
     return result;
 }
 
+static uintptr_t root_function(uintptr_t address) {
+    DWORD64 image_base = 0;
+    PRUNTIME_FUNCTION function =
+        RtlLookupFunctionEntry((DWORD64)address, &image_base, NULL);
+    RUNTIME_FUNCTION chained_records[16];
+    unsigned int depth;
+    if (!function) return 0;
+    for (depth = 0; depth < 16; ++depth) {
+        unsigned char header[4];
+        const uintptr_t unwind = (uintptr_t)image_base + function->UnwindData;
+        if (!copy_memory(unwind, header, sizeof(header))) return 0;
+        if (!((header[0] >> 3) & UNW_FLAG_CHAININFO))
+            return (uintptr_t)image_base + function->BeginAddress;
+        {
+            const size_t chained_offset =
+                4 + (((size_t)header[2] + 1) & ~(size_t)1) * 2;
+            if (!copy_memory(unwind + chained_offset, &chained_records[depth],
+                             sizeof(chained_records[depth])))
+                return 0;
+            function = &chained_records[depth];
+        }
+    }
+    return 0;
+}
+
 static void report_registry_systems(HANDLE log, uintptr_t base, DWORD image_size,
                                     uintptr_t text_snapshot, uintptr_t text_address,
                                     DWORD text_size,
                                     uintptr_t rdata, DWORD rdata_size,
                                     uintptr_t view_init) {
     char line[256];
+    uintptr_t systems[sizeof(registry_system_names) /
+                      sizeof(registry_system_names[0])] = {};
+    unsigned int counts[sizeof(registry_system_names) /
+                        sizeof(registry_system_names[0])] = {};
     unsigned int system_index;
-    unsigned int total_candidate_bytes = 0;
-    log_line(log, "The following E8 counts are candidate bytes, not decoded call instructions.\r\n");
+    unsigned int total = 0;
     for (system_index = 0;
          system_index < sizeof(registry_system_names) / sizeof(registry_system_names[0]);
          ++system_index) {
         const char* name = registry_system_names[system_index];
-        uintptr_t function = find_system_function(base, image_size, rdata,
-                                                   rdata_size, text_address, text_size, name);
-        DWORD64 unwind_image = 0;
-        PRUNTIME_FUNCTION runtime_function = NULL;
-        uintptr_t function_begin = 0;
-        uintptr_t function_end = 0;
-        unsigned int candidates = 0;
-        DWORD offset;
-        if (!function) {
+        systems[system_index] = find_system_function(
+            base, image_size, rdata, rdata_size, text_address, text_size, name);
+        if (!systems[system_index]) {
             snprintf(line, sizeof(line), "ECS system %s: missing or ambiguous\r\n", name);
             log_line(log, line);
             continue;
         }
-        runtime_function = RtlLookupFunctionEntry((DWORD64)function,
-                                                   &unwind_image, NULL);
-        if (runtime_function) {
-            function_begin = (uintptr_t)unwind_image + runtime_function->BeginAddress;
-            function_end = (uintptr_t)unwind_image + runtime_function->EndAddress;
-        }
-        for (offset = 0; offset + 5 <= text_size; ++offset) {
-            int32_t displacement;
-            uintptr_t call_target;
-            if (((unsigned char*)text_snapshot)[offset] != 0xe8) continue;
-            memcpy(&displacement, (unsigned char*)text_snapshot + offset + 1,
-                   sizeof(displacement));
-            call_target = text_address + offset + 5 + (intptr_t)displacement;
-            if (call_target == view_init && function_begin && function_end &&
-                text_address + offset >= function_begin &&
-                text_address + offset < function_end)
-                ++candidates;
-        }
         snprintf(line, sizeof(line),
-                 "ECS system %s: address RVA 0x%08lx; unwind range RVA 0x%08lx-0x%08lx; candidate E8 bytes targeting ViewInit %u\r\n",
-                 name, (unsigned long)(function - base),
-                 (unsigned long)(function_begin ? function_begin - base : 0),
-                 (unsigned long)(function_end ? function_end - base : 0),
-                 candidates);
+                 "ECS system %s: address RVA 0x%08lx\r\n",
+                 name, (unsigned long)(systems[system_index] - base));
         log_line(log, line);
-        total_candidate_bytes += candidates;
     }
-    snprintf(line, sizeof(line),
-             "Candidate E8 bytes targeting ViewInit in six unwind ranges: %u (not decoded calls)\r\n",
-             total_candidate_bytes);
+
+    log_line(log, "ViewInit E8-byte matches grouped by unwind-chain root; candidates, not decoded calls:\r\n");
+    for (DWORD offset = 0; offset + 5 <= text_size; ++offset) {
+        int32_t displacement;
+        uintptr_t target, root;
+        if (((unsigned char*)text_snapshot)[offset] != 0xe8) continue;
+        memcpy(&displacement, (unsigned char*)text_snapshot + offset + 1,
+               sizeof(displacement));
+        target = text_address + offset + 5 + (intptr_t)displacement;
+        if (target != view_init) continue;
+        root = root_function(text_address + offset);
+        for (system_index = 0;
+             system_index < sizeof(systems) / sizeof(systems[0]);
+             ++system_index) {
+            if (systems[system_index] && root == systems[system_index]) {
+                ++counts[system_index];
+                break;
+            }
+        }
+    }
+    for (system_index = 0;
+         system_index < sizeof(counts) / sizeof(counts[0]);
+         ++system_index) {
+        snprintf(line, sizeof(line), "  %s: %u candidate byte matches\r\n",
+                 registry_system_names[system_index], counts[system_index]);
+        log_line(log, line);
+        total += counts[system_index];
+    }
+    snprintf(line, sizeof(line), "Total candidates in six unwind-chain roots: %u\r\n",
+             total);
     log_line(log, line);
 }
 
@@ -188,7 +215,7 @@ static DWORD WINAPI run_diagnostic(void* unused) {
         OutputDebugStringA("Phase C diagnostic: cannot open log\n");
         return 1;
     }
-    log_line(log, "Phase C diagnostic 0.1.4\r\n");
+    log_line(log, "Phase C diagnostic 0.1.5\r\n");
     log_line(log, "Read-only scan; no hooks, chest reads, or game writes.\r\n");
 
     if (!game || !copy_memory(base, &dos, sizeof(dos)) ||
@@ -280,7 +307,7 @@ static DWORD WINAPI run_diagnostic(void* unused) {
 }
 
 __declspec(dllexport) const char* PhaseCDiagnosticVersion(void) {
-    return "0.1.4";
+    return "0.1.5";
 }
 
 BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID reserved) {
