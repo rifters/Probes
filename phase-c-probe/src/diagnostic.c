@@ -124,6 +124,30 @@ static void report_registry_systems(HANDLE log, uintptr_t base, DWORD image_size
     char line[256];
     unsigned int system_index;
     unsigned int total_calls = 0;
+    unsigned int raw_calls = 0;
+    unsigned int logged_callers = 0;
+    DWORD offset;
+    for (offset = 0; offset + 5 <= text_size; ++offset) {
+        int32_t displacement;
+        uintptr_t call_target;
+        if (((unsigned char*)text_snapshot)[offset] != 0xe8) continue;
+        memcpy(&displacement, (unsigned char*)text_snapshot + offset + 1,
+               sizeof(displacement));
+        call_target = text_address + offset + 5 + (intptr_t)displacement;
+        if (call_target == view_init) {
+            ++raw_calls;
+            if (logged_callers < 20) {
+                const uintptr_t call_site = text_address + offset;
+                const uintptr_t containing = function_start(call_site);
+                snprintf(line, sizeof(line),
+                         "Direct ViewInit caller: call RVA 0x%08lx; containing function RVA 0x%08lx\r\n",
+                         (unsigned long)(call_site - base),
+                         (unsigned long)(containing ? containing - base : 0));
+                log_line(log, line);
+                ++logged_callers;
+            }
+        }
+    }
     for (system_index = 0;
          system_index < sizeof(registry_system_names) / sizeof(registry_system_names[0]);
          ++system_index) {
@@ -137,13 +161,16 @@ static void report_registry_systems(HANDLE log, uintptr_t base, DWORD image_size
             log_line(log, line);
             continue;
         }
+        snprintf(line, sizeof(line), "ECS system %s: address RVA 0x%08lx\r\n",
+                 name, (unsigned long)(function - base));
+        log_line(log, line);
         for (offset = 0; offset + 5 <= text_size; ++offset) {
             int32_t displacement;
             uintptr_t call_target;
             if (((unsigned char*)text_snapshot)[offset] != 0xe8) continue;
             memcpy(&displacement, (unsigned char*)text_snapshot + offset + 1,
                    sizeof(displacement));
-            call_target = text_address + offset + 5 + displacement;
+            call_target = text_address + offset + 5 + (intptr_t)displacement;
             if (call_target == view_init &&
                 function_start(text_address + offset) == function)
                 ++calls;
@@ -155,8 +182,8 @@ static void report_registry_systems(HANDLE log, uintptr_t base, DWORD image_size
         log_line(log, line);
     }
     snprintf(line, sizeof(line),
-             "ViewInit calls within the six Quick Deposit client systems: %u\r\n",
-             total_calls);
+             "Direct ViewInit callers in .text: %u; in six systems: %u\r\n",
+             raw_calls, total_calls);
     log_line(log, line);
 }
 
@@ -197,7 +224,7 @@ static DWORD WINAPI run_diagnostic(void* unused) {
         OutputDebugStringA("Phase C diagnostic: cannot open log\n");
         return 1;
     }
-    log_line(log, "Phase C diagnostic 0.1.2\r\n");
+    log_line(log, "Phase C diagnostic 0.1.3\r\n");
     log_line(log, "Read-only scan; no hooks, chest reads, or game writes.\r\n");
 
     if (!game || !copy_memory(base, &dos, sizeof(dos)) ||
@@ -289,7 +316,7 @@ static DWORD WINAPI run_diagnostic(void* unused) {
 }
 
 __declspec(dllexport) const char* PhaseCDiagnosticVersion(void) {
-    return "0.1.2";
+    return "0.1.3";
 }
 
 BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID reserved) {
