@@ -1,9 +1,10 @@
 # Phase C name-reading probe
 
-**The live name probe is experimental.** Version 0.2.2 redirects one
+**The live name probe is experimental.** Version 0.2.3 redirects one
 build-locked `UiCommandLoop` callsite and forwards to the original function to
 capture the app pointer. The callsite was identified from the 0.1.7 diagnostic,
-but the redirect, app/client chain, and string store still need live validation.
+and 0.2.2 logged a successful redirect and captured argument in-world. The
+app/client chain and string store still need live validation.
 It does not yet associate a string ID with a particular chest.
 
 ## Controller diagnostic
@@ -37,8 +38,9 @@ This is a new implementation. The original Phase C scanner and probe source refe
 ## Purpose
 
 The goal is to read a known chest's name in Enshrouded build 1317040 without
-changing inventories or saved game state. Version 0.2.2 reads the client string
-store after capturing the client through the verified `UiCommandLoop` caller.
+changing inventories or saved game state. Version 0.2.3 attempts to read the
+client string store after capturing an app argument through the verified
+`UiCommandLoop` caller.
 
 The planned probe needs to:
 
@@ -48,7 +50,8 @@ The planned probe needs to:
 
 Client capture is implemented experimentally in `src/nameprobe.c` by
 redirecting one verified callsite. This patches process code and is not yet
-live-verified. Chest discovery and registry selection remain unimplemented.
+validated beyond the 0.2.2 capture log. Chest discovery and registry selection
+remain unimplemented.
 
 ## Live gate
 
@@ -85,7 +88,7 @@ No ECS write or catalog operation is included in this project.
   validation and its synthetic test.
 - `build-diagnostic.cmd` — diagnostic-only build command.
 - `probe.ini.example` — proposed configuration, not yet implemented.
-- `NAMEPROBE.md` — install and scratch-chest test steps for version 0.2.2.
+- `NAMEPROBE.md` — install and scratch-chest test steps for version 0.2.3.
 - `build-nameprobe.cmd` — builds the versioned x64 name-probe DLL.
 
 ## Known live offsets

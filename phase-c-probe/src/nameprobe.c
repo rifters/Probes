@@ -13,7 +13,7 @@ static PVOID volatile captured_app;
 static PVOID volatile original_ui_command_loop;
 static uint8_t* relay_page;
 
-#define PROBE_VERSION "0.2.2"
+#define PROBE_VERSION "0.2.3"
 #define EXPECTED_GAME_TIMESTAMP 1796228141u
 #define EXPECTED_IMAGE_SIZE 44544000u
 #define UI_COMMAND_LOOP_RVA 0x00856b60u
@@ -36,10 +36,6 @@ static int read_memory(uintptr_t address, void* output, SIZE_T length) {
            copied == length;
 }
 
-static int read_pointer(uintptr_t address, uintptr_t* value) {
-    return read_memory(address, value, sizeof(*value)) && *value != 0;
-}
-
 static void append_log(HANDLE file, const char* text) {
     DWORD written = 0;
     const DWORD size = (DWORD)strlen(text);
@@ -60,16 +56,20 @@ static HANDLE open_log(void) {
                        FILE_ATTRIBUTE_NORMAL, NULL);
 }
 
-static const char* resolve_client_from_app(uintptr_t app, uintptr_t* client) {
-    uintptr_t ui;
+static const char* resolve_client_from_app(uintptr_t app, uintptr_t* ui,
+                                           uintptr_t* client) {
+    *ui = 0;
+    *client = 0;
     if (app > UINTPTR_MAX - 0x352a0u)
         return "app+0x352a0 address overflow";
-    if (!read_pointer(app + 0x352a0u, &ui))
-        return "app UI pointer is null or unreadable";
-    if (ui > UINTPTR_MAX - 0x1b8u)
+    if (!read_memory(app + 0x352a0u, ui, sizeof(*ui)))
+        return "app+0x352a0 UI pointer unreadable";
+    if (!*ui) return "app+0x352a0 UI pointer is null";
+    if (*ui > UINTPTR_MAX - 0x1b8u)
         return "UI+0x1b8 address overflow";
-    if (!read_pointer(ui + 0x1b8u, client))
-        return "UI client pointer is null or unreadable";
+    if (!read_memory(*ui + 0x1b8u, client, sizeof(*client)))
+        return "UI+0x1b8 client pointer unreadable";
+    if (!*client) return "UI+0x1b8 client pointer is null";
     return NULL;
 }
 
@@ -462,9 +462,10 @@ static DWORD WINAPI probe_thread(void* unused) {
     while (InterlockedCompareExchange(&stop_requested, 0, 0) == 0) {
         uintptr_t app = (uintptr_t)InterlockedCompareExchangePointer(
             &captured_app, NULL, NULL);
+        uintptr_t ui = 0;
         uintptr_t client = 0;
         const char* reason = app
-                                 ? resolve_client_from_app(app, &client)
+                                 ? resolve_client_from_app(app, &ui, &client)
                                  : "waiting for UiCommandLoop app argument";
         if (!reason && client != previous_client) {
             char line[128];
@@ -483,6 +484,14 @@ static DWORD WINAPI probe_thread(void* unused) {
                 char line[192];
                 snprintf(line, sizeof(line), "[wait] %s\r\n", reason);
                 append_log(log, line);
+                if (app) {
+                    snprintf(line, sizeof(line),
+                             "[chain] app=0x%llx UI(+0x352a0)=0x%llx client(+0x1b8)=0x%llx\r\n",
+                             (unsigned long long)app,
+                             (unsigned long long)ui,
+                             (unsigned long long)client);
+                    append_log(log, line);
+                }
                 strncpy(last_wait_reason, reason,
                         sizeof(last_wait_reason) - 1);
                 last_wait_reason[sizeof(last_wait_reason) - 1] = '\0';
