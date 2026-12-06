@@ -13,7 +13,7 @@ static PVOID volatile captured_app;
 static PVOID volatile original_ui_command_loop;
 static uint8_t* relay_page;
 
-#define PROBE_VERSION "0.2.0"
+#define PROBE_VERSION "0.2.1"
 #define EXPECTED_GAME_TIMESTAMP 1796228141u
 #define EXPECTED_IMAGE_SIZE 44544000u
 #define UI_COMMAND_LOOP_RVA 0x00856b60u
@@ -134,6 +134,10 @@ static const char* install_client_capture(HANDLE log, uintptr_t image_base) {
                      sizeof(expected_prefix)))
         return "UiCommandLoop app argument setup unreadable";
     target = image_base + UI_COMMAND_LOOP_RVA;
+    if (memcmp(instruction, "\xe8\xa7\xf6\xff\xff", sizeof(instruction)) != 0)
+        return "UiCommandLoop call instruction bytes changed";
+    if (memcmp(expected_prefix, "\x4c\x8b\xe1", sizeof(expected_prefix)) != 0)
+        return "UiCommandLoop call argument-preservation bytes changed";
     if (!IsExpectedUiCommandLoopCallsite(expected_prefix, instruction,
                                          site, target))
         return "UiCommandLoop callsite target mismatch";

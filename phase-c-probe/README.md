@@ -1,6 +1,6 @@
 # Phase C name-reading probe
 
-**The live name probe is experimental.** Version 0.2.0 redirects one
+**The live name probe is experimental.** Version 0.2.1 redirects one
 build-locked `UiCommandLoop` callsite and forwards to the original function to
 capture the app pointer. The callsite was identified from the 0.1.7 diagnostic,
 but the redirect, app/client chain, and string store still need live validation.
@@ -37,7 +37,7 @@ This is a new implementation. The original Phase C scanner and probe source refe
 ## Purpose
 
 The goal is to read a known chest's name in Enshrouded build 1317040 without
-changing inventories or saved game state. Version 0.2.0 reads the client string
+changing inventories or saved game state. Version 0.2.1 reads the client string
 store after capturing the client through the verified `UiCommandLoop` caller.
 
 The planned probe needs to:
@@ -85,7 +85,7 @@ No ECS write or catalog operation is included in this project.
   validation and its synthetic test.
 - `build-diagnostic.cmd` — diagnostic-only build command.
 - `probe.ini.example` — proposed configuration, not yet implemented.
-- `NAMEPROBE.md` — install and scratch-chest test steps for version 0.2.0.
+- `NAMEPROBE.md` — install and scratch-chest test steps for version 0.2.1.
 - `build-nameprobe.cmd` — builds the versioned x64 name-probe DLL.
 
 ## Known live offsets
