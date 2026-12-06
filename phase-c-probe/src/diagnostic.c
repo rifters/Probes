@@ -206,6 +206,46 @@ static void report_registry_systems(HANDLE log, uintptr_t base, DWORD image_size
     log_line(log, line);
 }
 
+static void report_ui_loop_callers(HANDLE log, uintptr_t base,
+                                   uintptr_t text_snapshot,
+                                   uintptr_t text_address, DWORD text_size,
+                                   uintptr_t ui_command_loop) {
+    char line[256];
+    unsigned int count = 0;
+    log_line(log, "UiCommandLoop E8-byte target matches; candidates only, not decoded calls:\r\n");
+    for (DWORD offset = 0; offset + 5 <= text_size; ++offset) {
+        int32_t displacement;
+        uintptr_t target, root;
+        DWORD context_start, context_end, cursor;
+        char bytes[96];
+        size_t written = 0;
+        if (((const unsigned char*)text_snapshot)[offset] != 0xe8) continue;
+        memcpy(&displacement, (const unsigned char*)text_snapshot + offset + 1,
+               sizeof(displacement));
+        target = text_address + offset + 5 + (intptr_t)displacement;
+        if (target != ui_command_loop) continue;
+        root = root_function(text_address + offset);
+        context_start = offset >= 8 ? offset - 8 : 0;
+        context_end = offset + 16 < text_size ? offset + 16 : text_size;
+        for (cursor = context_start; cursor < context_end; ++cursor) {
+            const int n = snprintf(bytes + written, sizeof(bytes) - written,
+                                   "%s%02X",
+                                   cursor == context_start ? "" : " ",
+                                   ((const unsigned char*)text_snapshot)[cursor]);
+            if (n < 0 || (size_t)n >= sizeof(bytes) - written) break;
+            written += (size_t)n;
+        }
+        snprintf(line, sizeof(line),
+                 "  candidate callsite RVA 0x%08lx; containing root RVA 0x%08lx; bytes: %s\r\n",
+                 (unsigned long)(text_address + offset - base),
+                 (unsigned long)(root ? root - base : 0), bytes);
+        log_line(log, line);
+        ++count;
+    }
+    snprintf(line, sizeof(line), "UiCommandLoop target byte candidates: %u\r\n", count);
+    log_line(log, line);
+}
+
 static DWORD WINAPI run_diagnostic(void* unused) {
     WCHAR path[32768];
     DWORD length;
@@ -222,6 +262,7 @@ static DWORD WINAPI run_diagnostic(void* unused) {
     DWORD rdata_rva = 0;
     DWORD rdata_size = 0;
     uintptr_t view_init_address = 0;
+    uintptr_t ui_command_loop_address = 0;
     char line[256];
     unsigned int i;
     (void)unused;
@@ -243,7 +284,7 @@ static DWORD WINAPI run_diagnostic(void* unused) {
         OutputDebugStringA("Phase C diagnostic: cannot open log\n");
         return 1;
     }
-    log_line(log, "Phase C diagnostic 0.1.6\r\n");
+    log_line(log, "Phase C diagnostic 0.1.7\r\n");
     log_line(log, "Read-only scan; no hooks, chest reads, or game writes.\r\n");
 
     if (!game || !copy_memory(base, &dos, sizeof(dos)) ||
@@ -314,7 +355,9 @@ static DWORD WINAPI run_diagnostic(void* unused) {
             snprintf(line, sizeof(line),
                      "%s: unique; hit RVA 0x%08lx; function RVA 0x%08lx\r\n",
                      sig->name, (unsigned long)hit_rva, (unsigned long)start_rva);
-            if (i == 1)
+            if (i == 0)
+                ui_command_loop_address = base + (uintptr_t)start_rva;
+            else if (i == 1)
                 view_init_address = base + (uintptr_t)start_rva;
         } else {
             snprintf(line, sizeof(line), "%s: %llu matches; unavailable or ambiguous\r\n",
@@ -322,6 +365,12 @@ static DWORD WINAPI run_diagnostic(void* unused) {
         }
         log_line(log, line);
     }
+    if (ui_command_loop_address)
+        report_ui_loop_callers(log, base, (uintptr_t)text,
+                               base + text_rva, text_size,
+                               ui_command_loop_address);
+    else
+        log_line(log, "Cannot inspect UiCommandLoop call sites: function was not unique.\r\n");
     if (view_init_address)
         report_registry_systems(log, base, nt.OptionalHeader.SizeOfImage,
                                 (uintptr_t)text, base + text_rva, text_size,
@@ -335,7 +384,7 @@ static DWORD WINAPI run_diagnostic(void* unused) {
 }
 
 __declspec(dllexport) const char* PhaseCDiagnosticVersion(void) {
-    return "0.1.6";
+    return "0.1.7";
 }
 
 BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID reserved) {
