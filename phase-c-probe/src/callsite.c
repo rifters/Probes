@@ -6,7 +6,7 @@ int IsExpectedUiCommandLoopCallsite(const unsigned char* prefix,
                                     const unsigned char* instruction,
                                     uintptr_t call_address,
                                     uintptr_t expected_target) {
-    static const unsigned char expected_prefix[] = {0x4c, 0x8b, 0xe1};
+    static const unsigned char expected_prefix[] = {0x48, 0x8b, 0xce};
     static const unsigned char expected_call[] = {0xe8, 0xa7, 0xf6, 0xff, 0xff};
     int32_t displacement;
     uintptr_t target;

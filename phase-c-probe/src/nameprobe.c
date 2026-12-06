@@ -13,7 +13,7 @@ static PVOID volatile captured_app;
 static PVOID volatile original_ui_command_loop;
 static uint8_t* relay_page;
 
-#define PROBE_VERSION "0.2.1"
+#define PROBE_VERSION "0.2.2"
 #define EXPECTED_GAME_TIMESTAMP 1796228141u
 #define EXPECTED_IMAGE_SIZE 44544000u
 #define UI_COMMAND_LOOP_RVA 0x00856b60u
@@ -134,13 +134,16 @@ static const char* install_client_capture(HANDLE log, uintptr_t image_base) {
                      sizeof(expected_prefix)))
         return "UiCommandLoop app argument setup unreadable";
     target = image_base + UI_COMMAND_LOOP_RVA;
-    if (memcmp(instruction, "\xe8\xa7\xf6\xff\xff", sizeof(instruction)) != 0)
-        return "UiCommandLoop call instruction bytes changed";
-    if (memcmp(expected_prefix, "\x4c\x8b\xe1", sizeof(expected_prefix)) != 0)
-        return "UiCommandLoop call argument-preservation bytes changed";
+    snprintf(line, sizeof(line),
+             "[callsite] RVA=0x%08lx observed=%02X %02X %02X | %02X %02X %02X %02X %02X\r\n",
+             (unsigned long)UI_LOOP_CALLSITE_RVA,
+             expected_prefix[0], expected_prefix[1], expected_prefix[2],
+             instruction[0], instruction[1], instruction[2],
+             instruction[3], instruction[4]);
+    append_log(log, line);
     if (!IsExpectedUiCommandLoopCallsite(expected_prefix, instruction,
                                          site, target))
-        return "UiCommandLoop callsite target mismatch";
+        return "UiCommandLoop callsite mismatch; expected 48 8B CE | E8 A7 F6 FF FF";
 
     relay_page = (uint8_t*)allocate_near(site);
     if (!relay_page) return "could not allocate a near relay page";

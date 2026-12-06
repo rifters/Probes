@@ -1,4 +1,4 @@
-# Phase C client-capture name probe 0.2.1
+# Phase C client-capture name probe 0.2.2
 
 This probe targets Enshrouded build 1317040. It redirects one verified
 `UiCommandLoop` callsite to a small forwarding function, captures the app
@@ -15,18 +15,20 @@ confirmation, and do not load it alongside mods that alter the same callsite.
 ## Test steps
 
 1. Back up `controller.ini` and `controller-registry.ini`.
-2. Remove the old 0.1.x/0.2.0 name-probe DLL and replace its existing mod
+2. Put `phase-c-nameprobe-0.2.2.dll` beside the controller's `dinput8.dll`.
+   Remove the old name-probe DLL and replace its existing mod
    entry with this one:
 
    ```ini
    [mod]
-   path = phase-c-nameprobe-0.2.1.dll
-   id = phase-c-nameprobe-0.2.1
+   path = phase-c-nameprobe-0.2.2.dll
+   id = phase-c-nameprobe-0.2.2
    ```
 
-3. Launch once. The caller argument-preservation bytes are checked against
-   the 0.1.7 diagnostic (`4C 8B E1` immediately before the call). If the
-   novelty gate blocks the DLL, review its approval block
+3. Launch once. The caller argument-setup bytes are checked against
+   the UiCommandLoop row of the 0.1.7 diagnostic (`48 8B CE` immediately
+   before `E8 A7 F6 FF FF`). The `[callsite]` line logs the observed bytes.
+   If the novelty gate blocks the DLL, review its approval block
    in `controller-report.txt`, add it to `controller-registry.ini`, and relaunch.
 4. Load the world and check `phase-c-nameprobe.log` beside the DLL. The expected
    sequence is `[hook] ... forwarding enabled`, `[client] ready`, and
