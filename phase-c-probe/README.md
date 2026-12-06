@@ -1,10 +1,10 @@
 # Phase C name-reading probe
 
-**The live name probe is experimental.** Version 0.2.3 redirects one
+**The live name probe is experimental.** Version 0.2.4 redirects one
 build-locked `UiCommandLoop` callsite and forwards to the original function to
 capture the app pointer. The callsite was identified from the 0.1.7 diagnostic,
 and 0.2.2 logged a successful redirect and captured argument in-world. The
-app/client chain and string store still need live validation.
+updated app/client chain and string store still need live validation.
 It does not yet associate a string ID with a particular chest.
 
 ## Controller diagnostic
@@ -38,7 +38,7 @@ This is a new implementation. The original Phase C scanner and probe source refe
 ## Purpose
 
 The goal is to read a known chest's name in Enshrouded build 1317040 without
-changing inventories or saved game state. Version 0.2.3 attempts to read the
+changing inventories or saved game state. Version 0.2.4 attempts to read the
 client string store after capturing an app argument through the verified
 `UiCommandLoop` caller.
 
@@ -86,16 +86,20 @@ No ECS write or catalog operation is included in this project.
 - `src/diagnostic.c`, `src/pattern_scan.c` — separate read-only diagnostic.
 - `src/callsite.c`, `tests/callsite_test.c` — expected caller/call target
   validation and its synthetic test.
+- `src/client_chain.c`, `tests/client_chain_test.c` — guarded app-to-client
+  resolution and synthetic tests.
 - `build-diagnostic.cmd` — diagnostic-only build command.
 - `probe.ini.example` — proposed configuration, not yet implemented.
-- `NAMEPROBE.md` — install and scratch-chest test steps for version 0.2.3.
+- `NAMEPROBE.md` — install and scratch-chest test steps for version 0.2.4.
 - `build-nameprobe.cmd` — builds the versioned x64 name-probe DLL.
 
 ## Known live offsets
 
-These are the Phase A/Quick-Deposit offsets and must be sanity-checked live:
+The app UI offset was supplied from build-1317040 executable analysis; the
+remaining Quick Deposit offsets come from an older build. All require live
+validation:
 
-- App UI pointer: `app + 0x352a0`
+- App UI pointer: `app + 0x358e0`
 - UI client pointer: `ui + 0x1b8`
 - String store: `client + 0xf0`
 - Capacity pointer/field: `store + 0x1a0`

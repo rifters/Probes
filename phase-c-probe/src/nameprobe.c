@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "callsite.h"
+#include "client_chain.h"
 
 typedef void (*UiCommandLoopFn)(void*);
 
@@ -13,7 +14,7 @@ static PVOID volatile captured_app;
 static PVOID volatile original_ui_command_loop;
 static uint8_t* relay_page;
 
-#define PROBE_VERSION "0.2.3"
+#define PROBE_VERSION "0.2.4"
 #define EXPECTED_GAME_TIMESTAMP 1796228141u
 #define EXPECTED_IMAGE_SIZE 44544000u
 #define UI_COMMAND_LOOP_RVA 0x00856b60u
@@ -54,23 +55,6 @@ static HANDLE open_log(void) {
     wcscpy(path + length, L"phase-c-nameprobe.log");
     return CreateFileW(path, FILE_APPEND_DATA, FILE_SHARE_READ, NULL, CREATE_ALWAYS,
                        FILE_ATTRIBUTE_NORMAL, NULL);
-}
-
-static const char* resolve_client_from_app(uintptr_t app, uintptr_t* ui,
-                                           uintptr_t* client) {
-    *ui = 0;
-    *client = 0;
-    if (app > UINTPTR_MAX - 0x352a0u)
-        return "app+0x352a0 address overflow";
-    if (!read_memory(app + 0x352a0u, ui, sizeof(*ui)))
-        return "app+0x352a0 UI pointer unreadable";
-    if (!*ui) return "app+0x352a0 UI pointer is null";
-    if (*ui > UINTPTR_MAX - 0x1b8u)
-        return "UI+0x1b8 address overflow";
-    if (!read_memory(*ui + 0x1b8u, client, sizeof(*client)))
-        return "UI+0x1b8 client pointer unreadable";
-    if (!*client) return "UI+0x1b8 client pointer is null";
-    return NULL;
 }
 
 static void* allocate_near(uintptr_t target) {
@@ -288,7 +272,7 @@ static const char* scan_store(HANDLE log, uintptr_t client,
     uint64_t* key_values = NULL;
     uintptr_t* entry_values = NULL;
     size_t word_count, cache_bytes;
-    uint64_t i, occupied_count = 0;
+    uint64_t i, occupied_count = 0, readable_count = 0;
     struct slot_cache* next_cache = NULL;
     const char* error = NULL;
 
@@ -383,6 +367,7 @@ static const char* scan_store(HANDLE log, uintptr_t client,
         }
         if (!read_entry(entry, text, sizeof(text), &text_length))
             continue;
+        ++readable_count;
         text_hash = hash_text(text, (size_t)text_length);
         if ((*cache)[i].id == id && (*cache)[i].entry == entry &&
             (*cache)[i].text_hash == text_hash)
@@ -396,8 +381,9 @@ static const char* scan_store(HANDLE log, uintptr_t client,
     if (!*initialized) {
         char line[128];
         snprintf(line, sizeof(line),
-                 "[store] baseline established; occupied entries=%llu\r\n",
-                 (unsigned long long)occupied_count);
+                 "[store] baseline established; occupied=%llu readable=%llu; layout unverified\r\n",
+                 (unsigned long long)occupied_count,
+                 (unsigned long long)readable_count);
         append_log(log, line);
         *initialized = 1;
     }
@@ -465,7 +451,7 @@ static DWORD WINAPI probe_thread(void* unused) {
         uintptr_t ui = 0;
         uintptr_t client = 0;
         const char* reason = app
-                                 ? resolve_client_from_app(app, &ui, &client)
+                                 ? ResolveClientFromApp(read_memory, app, &ui, &client)
                                  : "waiting for UiCommandLoop app argument";
         if (!reason && client != previous_client) {
             char line[128];
@@ -486,7 +472,7 @@ static DWORD WINAPI probe_thread(void* unused) {
                 append_log(log, line);
                 if (app) {
                     snprintf(line, sizeof(line),
-                             "[chain] app=0x%llx UI(+0x352a0)=0x%llx client(+0x1b8)=0x%llx\r\n",
+                             "[chain] app=0x%llx UI(+0x358e0)=0x%llx client(+0x1b8)=0x%llx\r\n",
                              (unsigned long long)app,
                              (unsigned long long)ui,
                              (unsigned long long)client);
