@@ -1,0 +1,6 @@
+MinHook v1.3.4
+Repository: https://github.com/TsudaKageyu/minhook.git
+Commit: c3fcafdc10146beb5919319d0683e44e3c30d537
+License: BSD-2-Clause
+License text: MINHOOK-LICENSE.txt (ships with the name-probe DLL)
+Build: set MINHOOK_DIR to a checkout of that commit, then run build-nameprobe.cmd

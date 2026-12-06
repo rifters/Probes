@@ -1,11 +1,20 @@
 # Phase C name-reading probe
 
-**The live name probe is experimental.** Version 0.2.4 redirects one
-build-locked `UiCommandLoop` callsite and forwards to the original function to
-capture the app pointer. The callsite was identified from the 0.1.7 diagnostic,
-and 0.2.2 logged a successful redirect and captured argument in-world. The
-updated app/client chain and string store still need live validation.
-It does not yet associate a string ID with a particular chest.
+**The live name probe is experimental.** Version 0.3.0 hooks the entry of
+`UiCommandLoop` (RVA `0x00856b60`, build 1317040) with MinHook and always calls
+on to the original function. It never touches the single callsite at RVA
+`0x008574b4`; in the live game another mod already redirects that call. If
+another mod has already placed a jump at the function entry (`E9 rel32`,
+`mov rax, imm64; jmp rax`, or `jmp [rip+0]`), that mod stays in the chain and
+runs after the probe. Any other entry bytes are refused and left unchanged.
+
+Each call derives `ui = *(app + 0x358e0)` and `client = *(ui + 0x1b8)`. A
+separate thread reads the custom string store at `client + 0xf0` and writes the
+log. The hook and the chaining were exercised under Wine against generated code
+(see Tests). **None of it has run in the game yet.** Whether the hook receives
+frames there, and whether the store offset and layout hold on build 1317040, is
+what the 0.3.0 log is meant to show. The probe lists strings in the store; it
+does not yet tie a string to a particular chest.
 
 ## Controller diagnostic
 
@@ -38,9 +47,8 @@ This is a new implementation. The original Phase C scanner and probe source refe
 ## Purpose
 
 The goal is to read a known chest's name in Enshrouded build 1317040 without
-changing inventories or saved game state. Version 0.2.4 attempts to read the
-client string store after capturing an app argument through the verified
-`UiCommandLoop` caller.
+changing inventories or saved game state. Version 0.3.0 reads the client string
+store after capturing the app argument at the `UiCommandLoop` entry.
 
 The planned probe needs to:
 
@@ -48,10 +56,9 @@ The planned probe needs to:
 2. Discover a chest entity and read its `CustomPlayerString` ID.
 3. Resolve that ID in the client string store and log the matching name.
 
-Client capture is implemented experimentally in `src/nameprobe.c` by
-redirecting one verified callsite. This patches process code and is not yet
-validated beyond the 0.2.2 capture log. Chest discovery and registry selection
-remain unimplemented.
+Client capture is implemented in `src/nameprobe.c` with an entry hook, which
+patches process code. Chest discovery and registry selection (the six `ViewInit`
+callers, `GetEntity`, `GetEntityComponent`) remain unimplemented.
 
 ## Live gate
 
@@ -84,14 +91,36 @@ No ECS write or catalog operation is included in this project.
 - `src/probe.cpp` — incomplete, unsafe native DLL draft; do not run.
 - `build.cmd` — intentionally disabled.
 - `src/diagnostic.c`, `src/pattern_scan.c` — separate read-only diagnostic.
-- `src/callsite.c`, `tests/callsite_test.c` — expected caller/call target
-  validation and its synthetic test.
+- `src/nameprobe.c` — the name probe: hook detour, store reader, log.
+- `src/direct_hook.c` — installs the `UiCommandLoop` entry hook through MinHook
+  and keeps a recognized existing hook in the chain.
+- `src/entry_guard.c`, `tests/entry_guard_test.c` — classifies the bytes at the
+  function entry; anything unrecognized is refused.
 - `src/client_chain.c`, `tests/client_chain_test.c` — guarded app-to-client
   resolution and synthetic tests.
 - `build-diagnostic.cmd` — diagnostic-only build command.
 - `probe.ini.example` — proposed configuration, not yet implemented.
-- `NAMEPROBE.md` — install and scratch-chest test steps for version 0.2.4.
+- `NAMEPROBE.md` — install steps and log guide for version 0.3.0.
+- `dependencies.lock`, `MINHOOK-LICENSE.txt` — pinned MinHook commit and its
+  license, which ships with the DLL.
 - `build-nameprobe.cmd` — builds the versioned x64 name-probe DLL.
+
+## Tests
+
+Host-side, any C compiler: `tests/entry_guard_test.c`, `tests/client_chain_test.c`,
+and `tests/pattern_scan_test.c`, each with the matching file in `src/`.
+
+Windows or Wine, linked with the pinned MinHook sources:
+
+- `tests/direct_hook_windows_test.c` hooks generated code that starts with the
+  `UiCommandLoop` prologue: unhooked, behind each recognized foreign jump, with
+  unknown bytes, and with a jump into non-executable memory.
+- `tests/probe_host_windows_test.c` loads the probe built with
+  `-DPHASE_C_TEST_HOST` into a simulated host (modes `clean`, `chained`,
+  `unknown`), runs frames, renames entries, grows the map, and checks the log.
+
+The `PHASE_C_TEST_HOST` build takes its hook target from an environment
+variable and skips the game-build check. Never install it in the game.
 
 ## Known live offsets
 

@@ -1,60 +1,88 @@
-# Phase C client-capture name probe 0.2.4
+# Phase C chest-name probe 0.3.0
 
-This probe targets Enshrouded build 1317040. It redirects one verified
-`UiCommandLoop` callsite to a small forwarding function, captures the app
-argument, then calls the original function unchanged. The worker follows the
-Quick Deposit app → UI → client chain and reads the client string store with
-`ReadProcessMemory`. It does not modify inventory or chest data.
+A single-player diagnostic for Enshrouded build 1317040, loaded through
+RiftedShroudController. It reads the names you gave chests from the game
+client's custom string store and writes them to a log beside the DLL. It does
+not write inventory, chest, or save data, and it sends nothing anywhere.
 
-Version 0.2.4 uses `app + 0x358e0` for the UI pointer, an offset supplied
-from build-1317040 executable analysis. The UI-to-client offset remains
-`+0x1b8`. The old `client + 0xf0` store offset and store layout are still
-unverified on this build. A non-null pointer and sane capacity alone do not
-prove that a known chest name resolves.
+## What it changes in the running game
 
-The callsite and target are checked against the expected bytes and RVAs before
-the probe patches the call displacement. If another mod changed those bytes,
-the probe stops without installing the redirect. This is native code patching:
-test on a scratch-world setup, expect startup stability to need live
-confirmation, and do not load it alongside mods that alter the same callsite.
+- It hooks the entry of `UiCommandLoop` (RVA `0x00856b60`) and always calls on
+  to the original function. This is a 5-byte code patch in the running process,
+  made with MinHook (license in `MINHOOK-LICENSE.txt`).
+- It does not touch the callsite at RVA `0x008574b4`, which another mod already
+  redirects in the live game.
+- If another mod already has a jump at the function entry, that mod stays in
+  the chain and still runs. Entry bytes the probe does not recognize are left
+  alone and the probe stops with `[error]`.
+
+So far this is verified only against generated code under Wine, including an
+entry that another hook had already patched. It has not run in the game. A
+crash is possible with any code hook: test in a scratch world, and do not
+hot-reload other mods while the probe is loaded.
 
 ## Test steps
 
 1. Back up `controller.ini` and `controller-registry.ini`.
-2. Put `phase-c-nameprobe-0.2.4.dll` beside the controller's `dinput8.dll`.
-   Remove the old name-probe DLL and replace its existing mod
-   entry with this one:
+2. Put `phase-c-nameprobe-0.3.0.dll` beside the controller's `dinput8.dll`,
+   remove older name-probe DLLs, and replace the old probe entry with:
 
    ```ini
    [mod]
-   path = phase-c-nameprobe-0.2.4.dll
-   id = phase-c-nameprobe-0.2.4
+   path = phase-c-nameprobe-0.3.0.dll
+   id = phase-c-nameprobe-0.3.0
    ```
 
-3. Launch once. The caller argument-setup bytes are checked against
-   the UiCommandLoop row of the 0.1.7 diagnostic (`48 8B CE` immediately
-   before `E8 A7 F6 FF FF`). The `[callsite]` line logs the observed bytes.
-   If the novelty gate blocks the DLL, review its approval block
+3. Launch once. If the novelty gate blocks the DLL, review its approval block
    in `controller-report.txt`, add it to `controller-registry.ini`, and relaunch.
-4. Load the world and check `phase-c-nameprobe.log` beside the DLL. The expected
-   sequence is `[hook] ... forwarding enabled`, `[client] ready`, and
-   `[store] baseline established`.
-5. Only after the baseline appears, rename a scratch chest to a unique label
-   such as `PC NAME PROBE 2`. Wait a few seconds, exit the game, and send the
-   log. Seeing the label and an ID would support the store layout; it does not
-   prove the chest's ECS component references that ID. That requires a separate
-   entity/component lookup, which this probe does not yet implement.
+4. Load a world where at least one chest already has a custom name and stay
+   in it for a minute.
+5. Rename a scratch chest to something unique such as `PC NAME PROBE 3`, wait
+   ten seconds, then exit the game.
+6. Send `phase-c-nameprobe.log` from beside the DLL. It lists custom names from
+   your world, so review it before sharing. The log is rewritten on each launch.
 
-If the log contains `[error]`, send the full log and do not retry the chest
-rename. If it stays at `[wait] waiting for UiCommandLoop app argument`, the
-redirect was installed but its caller has not run. If it reports a client-chain
-or store error, send that message; it identifies the first pointer that failed.
-For this diagnostic run, remain in a fully loaded world for at least 30 seconds
-and send the full log, including `[chain]` lines. No chest rename is needed if
-the baseline never appears. New or changed strings may include other player
-text; review the log before sharing it.
-The probe starts a fresh log each time it is loaded.
+## Reading the log
 
-To remove the probe, exit the game, remove its `[mod]` block from
-`controller.ini`, and remove the DLL. Restart the game after removal so the
-patched callsite and pinned process state are no longer active.
+Each line confirms one step, in this order:
+
+| Line | What it confirms |
+|---|---|
+| `[game] timestamp=1796228141 image_size=44544000` | the expected game build |
+| `[entry] state=...` | what was at the function entry before hooking |
+| `[hook] installed at UiCommandLoop entry` | the hook is in place |
+| `[callback] first UiCommandLoop call seen` | the game is calling the hook |
+| `[client] ready ...` | `app + 0x358e0` then `ui + 0x1b8` gave a client |
+| `[store] ready ... capacity=N` | `client + 0xf0` is non-null and N is 1 to 65536 |
+| `[baseline] id=... text=...` | custom strings already in the store (first 64) |
+| `[new]` or `[changed]` with your label | the rename was seen live |
+| `[live] callbacks=N (+M) ...` every 10 s | the hook is still being called; M stays above 0 in-world |
+
+Success is your existing chest names under `[baseline]` and the renamed label
+under `[new]` or `[changed]`.
+
+If it stops earlier:
+
+- `[error] hook not installed: ...` means nothing was patched. The `[entry]`
+  line shows the bytes that were found.
+- `[wait] hook is installed but UiCommandLoop has not been called yet`, still
+  repeating once you are in the world, means the game is not reaching the
+  function entry. The likely cause would be the other mod's callsite redirect
+  bypassing it.
+- `[wait] ...` followed by `[chain] ...` names the first pointer or store
+  field that failed, with the values read.
+- `[warning] ...` means the store was found but its entries are not readable
+  with the old layout.
+
+## Limits
+
+A name showing up in the log shows that the store offset and layout hold on
+this build. It does not yet link a name to a specific chest. That needs the ECS
+registry (the six `ViewInit` callers, `GetEntity`, `GetEntityComponent`), which
+is the next step once this log is confirmed.
+
+## Remove
+
+Exit the game, remove the probe's `[mod]` block from `controller.ini`, and
+delete the DLL. The hook exists only in the running process; nothing on disk is
+patched.

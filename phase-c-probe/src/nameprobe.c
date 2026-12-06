@@ -1,33 +1,55 @@
 #include <windows.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
-#include "callsite.h"
 #include "client_chain.h"
+#include "direct_hook.h"
 
 typedef void (*UiCommandLoopFn)(void*);
 
-static HMODULE own_module;
-static volatile LONG stop_requested;
-static PVOID volatile captured_app;
-static PVOID volatile original_ui_command_loop;
-static uint8_t* relay_page;
-
-#define PROBE_VERSION "0.2.4"
+#define PROBE_VERSION "0.3.0"
 #define EXPECTED_GAME_TIMESTAMP 1796228141u
 #define EXPECTED_IMAGE_SIZE 44544000u
 #define UI_COMMAND_LOOP_RVA 0x00856b60u
-#define UI_LOOP_CALLSITE_RVA 0x008574b4u
 
 #define MAX_CAPACITY 65536u
 #define MAX_TEXT_LENGTH 4096u
+#define MAX_BASELINE_LINES 64u
+#define KNOWN_SLOTS 131072u /* power of two, twice MAX_CAPACITY */
+#ifdef PHASE_C_TEST_HOST
+#define POLL_INTERVAL_MS 200u
+#define STATUS_INTERVAL_MS 1000u
+#else
 #define POLL_INTERVAL_MS 2000u
+#define STATUS_INTERVAL_MS 10000u
+#endif
 
-struct slot_cache {
+static HMODULE own_module;
+static volatile LONG stop_requested;
+static PVOID volatile original_ui_command_loop;
+static volatile LONG callback_count;
+static volatile LONG callback_thread;
+static PVOID volatile captured_app;
+static PVOID volatile captured_ui;
+static PVOID volatile captured_client;
+static PVOID volatile captured_reason;
+
+struct known_entry {
     uint64_t id;
-    uintptr_t entry;
     uint64_t text_hash;
+};
+
+struct store_state {
+    struct known_entry* known;
+    uintptr_t store;
+    uint64_t capacity;
+    uint64_t occupied;
+    uint64_t readable;
+    unsigned long changes;
+    unsigned int listed;
+    int baseline_done;
 };
 
 static int read_memory(uintptr_t address, void* output, SIZE_T length) {
@@ -57,166 +79,107 @@ static HANDLE open_log(void) {
                        FILE_ATTRIBUTE_NORMAL, NULL);
 }
 
-static void* allocate_near(uintptr_t target) {
-    SYSTEM_INFO info;
-    uintptr_t center, distance;
-    GetSystemInfo(&info);
-    if (!info.dwAllocationGranularity) return NULL;
-    center = target - target % info.dwAllocationGranularity;
-    for (distance = 0; distance < 0x70000000u;
-         distance += info.dwAllocationGranularity) {
-        uintptr_t candidates[2];
-        unsigned int i;
-        candidates[0] = center <= UINTPTR_MAX - distance
-                            ? center + distance
-                            : 0;
-        candidates[1] = center >= distance ? center - distance : 0;
-        for (i = 0; i < 2; ++i) {
-            void* allocation;
-            intptr_t delta;
-            if (!candidates[i]) continue;
-            delta = (intptr_t)candidates[i] - (intptr_t)(target + 5);
-            if (delta < INT32_MIN || delta > INT32_MAX) continue;
-            allocation = VirtualAlloc((void*)candidates[i], info.dwPageSize,
-                                      MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
-            if (allocation) return allocation;
-        }
-    }
-    return NULL;
+static void format_bytes(char* output, size_t output_size,
+                         const unsigned char* bytes, size_t count) {
+    size_t i, used = 0;
+    output[0] = '\0';
+    for (i = 0; i < count && used + 4 <= output_size; ++i)
+        used += (size_t)snprintf(output + used, output_size - used, "%s%02X",
+                                 i ? " " : "", bytes[i]);
 }
 
-static void ui_command_loop_capture(void* app) {
-    UiCommandLoopFn original = (UiCommandLoopFn)InterlockedCompareExchangePointer(
+/* Runs on the game's UI thread once per UiCommandLoop call. It only reads two
+   pointers and records them; all logging happens on the probe's own thread. */
+static void ui_command_loop_hook(void* app) {
+    const UiCommandLoopFn next = (UiCommandLoopFn)InterlockedCompareExchangePointer(
         &original_ui_command_loop, NULL, NULL);
+    uintptr_t ui = 0, client = 0;
+    const char* reason = app
+        ? ResolveClientFromApp(read_memory, (uintptr_t)app, &ui, &client)
+        : "UiCommandLoop app argument is null";
     InterlockedExchangePointer(&captured_app, app);
-    if (original)
-        original(app);
-    else
-        OutputDebugStringA("Phase C name probe: original UiCommandLoop unavailable\n");
+    InterlockedExchangePointer(&captured_ui, (PVOID)ui);
+    InterlockedExchangePointer(&captured_client, (PVOID)client);
+    InterlockedExchangePointer(&captured_reason, (PVOID)(uintptr_t)reason);
+    InterlockedExchange(&callback_thread, (LONG)GetCurrentThreadId());
+    InterlockedIncrement(&callback_count);
+    next(app);
 }
 
-static const char* install_client_capture(HANDLE log, uintptr_t image_base) {
-    uintptr_t site, target;
-    int32_t new_displacement;
-    unsigned char instruction[5];
-    unsigned char expected_prefix[3];
-    unsigned char relay_code[12] = {0x48, 0xb8};
-    DWORD old_protection, ignored;
-    SIZE_T bytes_written = 0;
-    HMODULE pinned_module = NULL;
-    intptr_t delta;
-    char line[160];
+static const char* install_hook(HANDLE log, uintptr_t target) {
+    struct UiEntryHookInfo info;
+    HMODULE pinned = NULL;
+    char bytes[64];
+    char line[224];
+    const char* error;
 
-    if (image_base > UINTPTR_MAX - UI_LOOP_CALLSITE_RVA ||
-        image_base > UINTPTR_MAX - UI_COMMAND_LOOP_RVA)
-        return "game image base overflow";
-    site = image_base + UI_LOOP_CALLSITE_RVA;
-    if (site < sizeof(expected_prefix) ||
-        !read_memory(site, instruction, sizeof(instruction)))
-        return "UiCommandLoop callsite unreadable";
-    if (!read_memory(site - sizeof(expected_prefix), expected_prefix,
-                     sizeof(expected_prefix)))
-        return "UiCommandLoop app argument setup unreadable";
-    target = image_base + UI_COMMAND_LOOP_RVA;
-    snprintf(line, sizeof(line),
-             "[callsite] RVA=0x%08lx observed=%02X %02X %02X | %02X %02X %02X %02X %02X\r\n",
-             (unsigned long)UI_LOOP_CALLSITE_RVA,
-             expected_prefix[0], expected_prefix[1], expected_prefix[2],
-             instruction[0], instruction[1], instruction[2],
-             instruction[3], instruction[4]);
-    append_log(log, line);
-    if (!IsExpectedUiCommandLoopCallsite(expected_prefix, instruction,
-                                         site, target))
-        return "UiCommandLoop callsite mismatch; expected 48 8B CE | E8 A7 F6 FF FF";
-
-    relay_page = (uint8_t*)allocate_near(site);
-    if (!relay_page) return "could not allocate a near relay page";
-    {
-        const uintptr_t detour = (uintptr_t)&ui_command_loop_capture;
-        memcpy(relay_code + 2, &detour, sizeof(detour));
-        relay_code[10] = 0xff;
-        relay_code[11] = 0xe0;
-    }
-    memcpy(relay_page, relay_code, sizeof(relay_code));
-    if (!VirtualProtect(relay_page, sizeof(relay_code), PAGE_EXECUTE_READ,
-                        &old_protection))
-        return "could not protect relay page";
-    FlushInstructionCache(GetCurrentProcess(), relay_page, sizeof(relay_code));
-
-    delta = (intptr_t)relay_page - (intptr_t)(site + sizeof(instruction));
-    if (delta < INT32_MIN || delta > INT32_MAX)
-        return "relay page is outside rel32 range";
-    new_displacement = (int32_t)delta;
     if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
                                 GET_MODULE_HANDLE_EX_FLAG_PIN,
-                            (LPCWSTR)&own_module, &pinned_module))
+                            (LPCWSTR)&own_module, &pinned))
         return "could not pin probe DLL for hook lifetime";
-    InterlockedExchangePointer(&original_ui_command_loop, (PVOID)target);
-    if (!VirtualProtect((void*)site, sizeof(instruction), PAGE_EXECUTE_READWRITE,
-                        &old_protection))
-        return "could not make the callsite writable";
-    if (!read_memory(site, instruction, sizeof(instruction)) ||
-        !IsExpectedUiCommandLoopCallsite(expected_prefix, instruction,
-                                         site, target)) {
-        if (!VirtualProtect((void*)site, sizeof(instruction), old_protection,
-                            &ignored))
-            return "callsite changed and original page protection restore failed";
-        return "UiCommandLoop callsite changed during installation";
+    error = InstallUiEntryHook((void*)target, (void*)&ui_command_loop_hook,
+                               &original_ui_command_loop, &info);
+    format_bytes(bytes, sizeof(bytes), info.before, sizeof(info.before));
+    snprintf(line, sizeof(line), "[entry] state=%s; bytes=%s\r\n",
+             UiEntryKindName(info.kind), bytes);
+    append_log(log, line);
+    if (info.existing_destination) {
+        snprintf(line, sizeof(line),
+                 "[entry] existing hook leads to 0x%llx; it stays in the chain after this probe\r\n",
+                 (unsigned long long)info.existing_destination);
+        append_log(log, line);
     }
-    if (!WriteProcessMemory(GetCurrentProcess(), (void*)(site + 1),
-                            &new_displacement, sizeof(new_displacement),
-                            &bytes_written) ||
-        bytes_written != sizeof(new_displacement)) {
-        SIZE_T restored = 0;
-        const BOOL restored_ok =
-            WriteProcessMemory(GetCurrentProcess(), (void*)(site + 1),
-                               instruction + 1, sizeof(instruction) - 1,
-                               &restored) &&
-            restored == sizeof(instruction) - 1;
-        if (restored_ok)
-            FlushInstructionCache(GetCurrentProcess(), (void*)site,
-                                  sizeof(instruction));
-        const BOOL protection_restored =
-            VirtualProtect((void*)site, sizeof(instruction), old_protection,
-                           &ignored);
-        if (!restored_ok || !protection_restored)
-            return "callsite write failed and rollback was incomplete";
-        return "could not redirect UiCommandLoop callsite";
-    }
-    {
-        int32_t verified_displacement = 0;
-        if (!read_memory(site + 1, &verified_displacement,
-                        sizeof(verified_displacement)) ||
-            verified_displacement != new_displacement) {
-            SIZE_T restored = 0;
-            const BOOL restored_ok =
-                WriteProcessMemory(GetCurrentProcess(), (void*)(site + 1),
-                                   instruction + 1, sizeof(instruction) - 1,
-                                   &restored) &&
-                restored == sizeof(instruction) - 1;
-            if (restored_ok)
-                FlushInstructionCache(GetCurrentProcess(), (void*)site,
-                                      sizeof(instruction));
-            const BOOL protection_restored =
-                VirtualProtect((void*)site, sizeof(instruction), old_protection,
-                               &ignored);
-            if (!restored_ok || !protection_restored)
-                return "callsite verification failed and rollback was incomplete";
-            return "callsite redirection did not verify";
-        }
-    }
-    FlushInstructionCache(GetCurrentProcess(), (void*)site, sizeof(instruction));
-    if (!VirtualProtect((void*)site, sizeof(instruction), old_protection,
-                        &ignored))
-        append_log(log, "[warning] callsite protection restore failed\r\n");
-
+    if (error) return error;
+    format_bytes(bytes, sizeof(bytes), info.after, sizeof(info.after));
     snprintf(line, sizeof(line),
-             "[hook] callsite RVA=0x%08lx target=0x%08lx; forwarding enabled\r\n",
-             (unsigned long)UI_LOOP_CALLSITE_RVA,
-             (unsigned long)UI_COMMAND_LOOP_RVA);
+             "[hook] installed at UiCommandLoop entry; bytes now=%s; continues at 0x%llx\r\n",
+             bytes,
+             (unsigned long long)(uintptr_t)InterlockedCompareExchangePointer(
+                 &original_ui_command_loop, NULL, NULL));
     append_log(log, line);
     return NULL;
 }
+
+#ifdef PHASE_C_TEST_HOST
+/* Test build only: a simulated host passes the function to hook. */
+static const char* resolve_target(HANDLE log, uintptr_t* target) {
+    char value[32];
+    const DWORD length =
+        GetEnvironmentVariableA("PHASE_C_TEST_TARGET", value, sizeof(value));
+    if (!length || length >= sizeof(value))
+        return "PHASE_C_TEST_TARGET is not set";
+    *target = (uintptr_t)strtoull(value, NULL, 16);
+    append_log(log, "[test] simulated host build; not for use in the game\r\n");
+    return *target ? NULL : "PHASE_C_TEST_TARGET is invalid";
+}
+#else
+static const char* resolve_target(HANDLE log, uintptr_t* target) {
+    const uintptr_t image_base = (uintptr_t)GetModuleHandleW(NULL);
+    IMAGE_DOS_HEADER dos;
+    IMAGE_NT_HEADERS64 nt;
+    char line[160];
+    if (!read_memory(image_base, &dos, sizeof(dos)) ||
+        dos.e_magic != IMAGE_DOS_SIGNATURE || dos.e_lfanew < 0 ||
+        !read_memory(image_base + (uintptr_t)dos.e_lfanew, &nt, sizeof(nt)) ||
+        nt.Signature != IMAGE_NT_SIGNATURE ||
+        nt.FileHeader.Machine != IMAGE_FILE_MACHINE_AMD64)
+        return "unsupported or unreadable game PE";
+    snprintf(line, sizeof(line), "[game] timestamp=%lu image_size=%lu\r\n",
+             (unsigned long)nt.FileHeader.TimeDateStamp,
+             (unsigned long)nt.OptionalHeader.SizeOfImage);
+    append_log(log, line);
+    if (nt.FileHeader.TimeDateStamp != EXPECTED_GAME_TIMESTAMP ||
+        nt.OptionalHeader.SizeOfImage != EXPECTED_IMAGE_SIZE)
+        return "not Enshrouded build 1317040; nothing was hooked";
+    if (image_base > UINTPTR_MAX - UI_COMMAND_LOOP_RVA)
+        return "game image base overflow";
+    *target = image_base + UI_COMMAND_LOOP_RVA;
+    snprintf(line, sizeof(line), "[target] UiCommandLoop RVA=0x%08lx address=0x%llx\r\n",
+             (unsigned long)UI_COMMAND_LOOP_RVA, (unsigned long long)*target);
+    append_log(log, line);
+    return NULL;
+}
+#endif
 
 static int read_entry(uintptr_t entry, char* text,
                       size_t text_capacity, uint64_t* length) {
@@ -224,19 +187,15 @@ static int read_entry(uintptr_t entry, char* text,
     uint64_t text_length;
     unsigned char buffer[MAX_TEXT_LENGTH];
     size_t i;
-    if (entry > UINTPTR_MAX - 0x20 ||
+    if (entry > UINTPTR_MAX - 0x28 ||
         !read_memory(entry + 0x18, &text_pointer, sizeof(text_pointer)) ||
         !read_memory(entry + 0x20, &text_length, sizeof(text_length)) ||
         !text_pointer || !text_length || text_length > MAX_TEXT_LENGTH ||
         text_length >= text_capacity)
         return 0;
     if (!read_memory(text_pointer, buffer, (SIZE_T)text_length)) return 0;
-    for (i = 0; i < (size_t)text_length; ++i) {
-        if (buffer[i] == '\r' || buffer[i] == '\n' || buffer[i] == '\0')
-            text[i] = ' ';
-        else
-            text[i] = (char)buffer[i];
-    }
+    for (i = 0; i < (size_t)text_length; ++i)
+        text[i] = buffer[i] < 0x20 || buffer[i] == 0x7f ? ' ' : (char)buffer[i];
     text[text_length] = '\0';
     *length = text_length;
     return 1;
@@ -252,68 +211,82 @@ static uint64_t hash_text(const char* text, size_t length) {
     return hash;
 }
 
-static void emit_entry(HANDLE log, uint64_t id, uint64_t length,
-                       const char* text, const char* reason) {
+/* The slot for id, or an empty slot to claim; NULL only if the table is full. */
+static struct known_entry* known_find(struct known_entry* table, uint64_t id) {
+    const uint32_t start =
+        (uint32_t)((id * UINT64_C(0x9e3779b97f4a7c15)) >> 47) & (KNOWN_SLOTS - 1);
+    uint32_t probe;
+    for (probe = 0; probe < KNOWN_SLOTS; ++probe) {
+        struct known_entry* slot = &table[(start + probe) & (KNOWN_SLOTS - 1)];
+        if (slot->id == id || slot->id == 0) return slot;
+    }
+    return NULL;
+}
+
+static void emit_entry(HANDLE log, const char* tag, uint64_t id, uint64_t length,
+                       const char* text) {
     char line[MAX_TEXT_LENGTH + 128];
     const int written = snprintf(line, sizeof(line),
                                  "[%s] id=%llu length=%llu text=%s\r\n",
-                                 reason, (unsigned long long)id,
+                                 tag, (unsigned long long)id,
                                  (unsigned long long)length, text);
     if (written > 0 && (size_t)written < sizeof(line)) append_log(log, line);
 }
 
+/* Reads the custom string store at client + 0xf0. Entries are tracked by id,
+   so a renamed chest shows up as [new] or [changed] even if the map rehashes. */
 static const char* scan_store(HANDLE log, uintptr_t client,
-                              struct slot_cache** cache,
-                              uint64_t* previous_capacity,
-                              uintptr_t* previous_store, int* initialized) {
+                              struct store_state* state) {
     uintptr_t store, used, keys, entries;
     uint64_t capacity;
     uint64_t* used_words = NULL;
     uint64_t* key_values = NULL;
     uintptr_t* entry_values = NULL;
-    size_t word_count, cache_bytes;
-    uint64_t i, occupied_count = 0, readable_count = 0;
-    struct slot_cache* next_cache = NULL;
+    size_t word_count;
+    uint64_t i, occupied = 0, readable = 0;
     const char* error = NULL;
+    char line[224];
 
     if (client > UINTPTR_MAX - 0xf7) return "client+0xf0 address overflow";
     if (!read_memory(client + 0xf0, &store, sizeof(store)))
         return "client+0xf0 unreadable";
-    if (!store) return "client string-store pointer is null";
+    if (!store) return "client+0xf0 string-store pointer is null";
     if (store > UINTPTR_MAX - 0x1d8) return "store field address overflow";
     if (!read_memory(store + 0x1a0, &capacity, sizeof(capacity)))
-        return "store capacity unreadable";
+        return "store+0x1a0 capacity unreadable";
     if (!capacity || capacity > MAX_CAPACITY)
-        return "store capacity outside expected range";
+        return "store+0x1a0 capacity is not in 1..65536; layout differs on this build";
     if (!read_memory(store + 0x198, &used, sizeof(used)))
-        return "store occupancy pointer unreadable";
-    if (!used) return "store occupancy pointer is null";
+        return "store+0x198 occupancy pointer unreadable";
+    if (!used) return "store+0x198 occupancy pointer is null";
     if (!read_memory(store + 0x1b8, &keys, sizeof(keys)))
-        return "store keys pointer unreadable";
-    if (!keys) return "store keys pointer is null";
+        return "store+0x1b8 keys pointer unreadable";
+    if (!keys) return "store+0x1b8 keys pointer is null";
     if (!read_memory(store + 0x1d0, &entries, sizeof(entries)))
-        return "store entries pointer unreadable";
-    if (!entries) return "store entries pointer is null";
+        return "store+0x1d0 entries pointer unreadable";
+    if (!entries) return "store+0x1d0 entries pointer is null";
 
-    if (capacity != *previous_capacity || store != *previous_store) {
-        if (capacity > SIZE_MAX / sizeof(**cache))
-            return "store cache size overflow";
-        cache_bytes = (size_t)capacity * sizeof(**cache);
-        next_cache = (struct slot_cache*)HeapAlloc(GetProcessHeap(),
-                                                   HEAP_ZERO_MEMORY, cache_bytes);
-        if (!next_cache) return "store cache allocation failed";
-        if (*cache) HeapFree(GetProcessHeap(), 0, *cache);
-        *cache = next_cache;
-        *previous_capacity = capacity;
-        *previous_store = store;
-        *initialized = 0;
-        {
-            char line[128];
-            snprintf(line, sizeof(line),
-                     "[store] ready capacity=%llu; establishing baseline\r\n",
-                     (unsigned long long)capacity);
-            append_log(log, line);
-        }
+    if (!state->known) {
+        state->known = (struct known_entry*)HeapAlloc(
+            GetProcessHeap(), HEAP_ZERO_MEMORY,
+            (size_t)KNOWN_SLOTS * sizeof(*state->known));
+        if (!state->known) return "id table allocation failed";
+    }
+    if (store != state->store) {
+        memset(state->known, 0, (size_t)KNOWN_SLOTS * sizeof(*state->known));
+        state->store = store;
+        state->capacity = capacity;
+        state->baseline_done = 0;
+        state->listed = 0;
+        snprintf(line, sizeof(line),
+                 "[store] ready store(client+0xf0)=0x%llx capacity=%llu; reading baseline\r\n",
+                 (unsigned long long)store, (unsigned long long)capacity);
+        append_log(log, line);
+    } else if (capacity != state->capacity) {
+        snprintf(line, sizeof(line), "[store] capacity changed %llu -> %llu\r\n",
+                 (unsigned long long)state->capacity, (unsigned long long)capacity);
+        append_log(log, line);
+        state->capacity = capacity;
     }
 
     word_count = (size_t)((capacity + 63) / 64);
@@ -343,50 +316,52 @@ static const char* scan_store(HANDLE log, uintptr_t client,
     }
 
     for (i = 0; i < capacity; ++i) {
-        uintptr_t entry;
-        uint64_t id;
-        uint64_t text_hash;
+        struct known_entry* known;
         char text[MAX_TEXT_LENGTH + 1];
-        uint64_t text_length;
-        const int occupied =
-            (used_words[i >> 6] & (UINT64_C(1) << (i & 63))) != 0;
-        if (!occupied) {
-            (*cache)[i].id = 0;
-            (*cache)[i].entry = 0;
-            (*cache)[i].text_hash = 0;
+        uint64_t text_length, text_hash;
+        if (!(used_words[i >> 6] & (UINT64_C(1) << (i & 63)))) continue;
+        ++occupied;
+        if (!entry_values[i] || !key_values[i] ||
+            !read_entry(entry_values[i], text, sizeof(text), &text_length))
             continue;
-        }
-        ++occupied_count;
-        entry = entry_values[i];
-        id = key_values[i];
-        if (!entry || !id) {
-            (*cache)[i].id = 0;
-            (*cache)[i].entry = 0;
-            (*cache)[i].text_hash = 0;
-            continue;
-        }
-        if (!read_entry(entry, text, sizeof(text), &text_length))
-            continue;
-        ++readable_count;
+        ++readable;
         text_hash = hash_text(text, (size_t)text_length);
-        if ((*cache)[i].id == id && (*cache)[i].entry == entry &&
-            (*cache)[i].text_hash == text_hash)
-            continue;
-        if (*initialized)
-            emit_entry(log, id, text_length, text, "new-or-changed");
-        (*cache)[i].id = id;
-        (*cache)[i].entry = entry;
-        (*cache)[i].text_hash = text_hash;
+        known = known_find(state->known, key_values[i]);
+        if (!known) continue;
+        if (!known->id) {
+            known->id = key_values[i];
+            known->text_hash = text_hash;
+            if (state->baseline_done) {
+                emit_entry(log, "new", key_values[i], text_length, text);
+                ++state->changes;
+            } else if (state->listed < MAX_BASELINE_LINES) {
+                emit_entry(log, "baseline", key_values[i], text_length, text);
+                ++state->listed;
+            }
+        } else if (known->text_hash != text_hash) {
+            known->text_hash = text_hash;
+            if (state->baseline_done) {
+                emit_entry(log, "changed", key_values[i], text_length, text);
+                ++state->changes;
+            }
+        }
     }
-    if (!*initialized) {
-        char line[128];
+    state->occupied = occupied;
+    state->readable = readable;
+    if (!state->baseline_done) {
         snprintf(line, sizeof(line),
-                 "[store] baseline established; occupied=%llu readable=%llu; layout unverified\r\n",
-                 (unsigned long long)occupied_count,
-                 (unsigned long long)readable_count);
+                 "[store] baseline done; occupied=%llu readable=%llu listed=%u\r\n",
+                 (unsigned long long)occupied, (unsigned long long)readable,
+                 state->listed);
         append_log(log, line);
-        *initialized = 1;
+        if (occupied && !readable)
+            append_log(log, "[warning] slots are occupied but no entry text is readable; "
+                            "the entry layout (+0x18 text, +0x20 length) is probably different on this build\r\n");
+        else if (!occupied)
+            append_log(log, "[note] store is empty; name a chest and a [new] line should appear\r\n");
+        state->baseline_done = 1;
     }
+
 cleanup:
     if (used_words) HeapFree(GetProcessHeap(), 0, used_words);
     if (key_values) HeapFree(GetProcessHeap(), 0, key_values);
@@ -396,99 +371,99 @@ cleanup:
 
 static DWORD WINAPI probe_thread(void* unused) {
     HANDLE log = open_log();
-    uintptr_t image_base = (uintptr_t)GetModuleHandleW(NULL);
-    struct slot_cache* cache = NULL;
-    uint64_t capacity = 0;
-    uintptr_t store = 0;
-    uintptr_t previous_client = 0;
-    int initialized = 0;
-    DWORD last_wait_log = 0;
-    char last_wait_reason[128] = "";
+    struct store_state state;
+    uintptr_t target = 0, logged_client = 0;
+    LONG status_callbacks = 0;
+    DWORD last_wait_log = 0, last_status = GetTickCount();
+    const char* last_wait_reason = NULL;
+    const char* error;
+    char line[256];
+    int first_callback_logged = 0;
     (void)unused;
     if (log == INVALID_HANDLE_VALUE) return 1;
+    memset(&state, 0, sizeof(state));
 
-    append_log(log, "Phase C client-capture name probe " PROBE_VERSION "\r\n");
-    append_log(log, "Redirects one verified callsite and forwards to UiCommandLoop; no inventory writes.\r\n");
-    {
-        IMAGE_DOS_HEADER dos;
-        IMAGE_NT_HEADERS64 nt;
-        char line[128];
-        if (!read_memory(image_base, &dos, sizeof(dos)) ||
-            dos.e_magic != IMAGE_DOS_SIGNATURE || dos.e_lfanew < 0 ||
-            !read_memory(image_base + dos.e_lfanew, &nt, sizeof(nt)) ||
-            nt.Signature != IMAGE_NT_SIGNATURE ||
-            nt.FileHeader.Machine != IMAGE_FILE_MACHINE_AMD64) {
-            append_log(log, "[error] unsupported or unreadable game PE\r\n");
-            CloseHandle(log);
-            return 1;
-        }
-        snprintf(line, sizeof(line), "[game] timestamp=%lu image_size=%lu\r\n",
-                 (unsigned long)nt.FileHeader.TimeDateStamp,
-                 (unsigned long)nt.OptionalHeader.SizeOfImage);
+    append_log(log, "Phase C chest-name probe " PROBE_VERSION "\r\n");
+    append_log(log, "Hooks the UiCommandLoop entry and reads the client string store; "
+                    "writes nothing to game data.\r\n");
+    error = resolve_target(log, &target);
+    if (!error) error = install_hook(log, target);
+    if (error) {
+        snprintf(line, sizeof(line), "[error] hook not installed: %s\r\n", error);
         append_log(log, line);
-        if (nt.FileHeader.TimeDateStamp != EXPECTED_GAME_TIMESTAMP ||
-            nt.OptionalHeader.SizeOfImage != EXPECTED_IMAGE_SIZE) {
-            append_log(log, "[error] expected build 1317040 timestamp; probe stopped\r\n");
-            CloseHandle(log);
-            return 1;
-        }
-    }
-    {
-        const char* reason = install_client_capture(log, image_base);
-        if (reason) {
-            char line[192];
-            snprintf(line, sizeof(line), "[error] client capture not installed: %s\r\n",
-                     reason);
-            append_log(log, line);
-            CloseHandle(log);
-            return 1;
-        }
+        CloseHandle(log);
+        return 1;
     }
 
     while (InterlockedCompareExchange(&stop_requested, 0, 0) == 0) {
-        uintptr_t app = (uintptr_t)InterlockedCompareExchangePointer(
+        const LONG callbacks = InterlockedCompareExchange(&callback_count, 0, 0);
+        const uintptr_t app = (uintptr_t)InterlockedCompareExchangePointer(
             &captured_app, NULL, NULL);
-        uintptr_t ui = 0;
-        uintptr_t client = 0;
-        const char* reason = app
-                                 ? ResolveClientFromApp(read_memory, app, &ui, &client)
-                                 : "waiting for UiCommandLoop app argument";
-        if (!reason && client != previous_client) {
-            char line[128];
-            snprintf(line, sizeof(line), "[client] ready address=0x%llx\r\n",
-                     (unsigned long long)client);
+        const uintptr_t ui = (uintptr_t)InterlockedCompareExchangePointer(
+            &captured_ui, NULL, NULL);
+        const uintptr_t client = (uintptr_t)InterlockedCompareExchangePointer(
+            &captured_client, NULL, NULL);
+        const char* reason = (const char*)InterlockedCompareExchangePointer(
+            &captured_reason, NULL, NULL);
+        const DWORD now = GetTickCount();
+
+        if (!callbacks) {
+            reason = "hook is installed but UiCommandLoop has not been called yet";
+        } else if (!first_callback_logged) {
+            snprintf(line, sizeof(line),
+                     "[callback] first UiCommandLoop call seen; thread=%lu app=0x%llx\r\n",
+                     (unsigned long)InterlockedCompareExchange(&callback_thread, 0, 0),
+                     (unsigned long long)app);
             append_log(log, line);
-            previous_client = client;
+            first_callback_logged = 1;
         }
-        if (!reason)
-            reason = scan_store(log, client, &cache, &capacity, &store,
-                                &initialized);
+        if (!reason && client) {
+            if (client != logged_client) {
+                snprintf(line, sizeof(line),
+                         "[client] ready app=0x%llx ui(app+0x358e0)=0x%llx client(ui+0x1b8)=0x%llx\r\n",
+                         (unsigned long long)app, (unsigned long long)ui,
+                         (unsigned long long)client);
+                append_log(log, line);
+                logged_client = client;
+            }
+            reason = scan_store(log, client, &state);
+        } else if (!reason) {
+            reason = "client pointer was not captured";
+        }
         if (reason) {
-            const DWORD now = GetTickCount();
-            if (strcmp(last_wait_reason, reason) != 0 ||
-                !last_wait_log || now - last_wait_log >= 10000) {
-                char line[192];
+            if (reason != last_wait_reason || now - last_wait_log >= STATUS_INTERVAL_MS) {
                 snprintf(line, sizeof(line), "[wait] %s\r\n", reason);
                 append_log(log, line);
-                if (app) {
+                if (callbacks) {
                     snprintf(line, sizeof(line),
-                             "[chain] app=0x%llx UI(+0x358e0)=0x%llx client(+0x1b8)=0x%llx\r\n",
-                             (unsigned long long)app,
-                             (unsigned long long)ui,
+                             "[chain] app=0x%llx ui(app+0x358e0)=0x%llx client(ui+0x1b8)=0x%llx\r\n",
+                             (unsigned long long)app, (unsigned long long)ui,
                              (unsigned long long)client);
                     append_log(log, line);
                 }
-                strncpy(last_wait_reason, reason,
-                        sizeof(last_wait_reason) - 1);
-                last_wait_reason[sizeof(last_wait_reason) - 1] = '\0';
+                last_wait_reason = reason;
                 last_wait_log = now;
             }
         } else {
-            last_wait_reason[0] = '\0';
+            last_wait_reason = NULL;
+        }
+        if (now - last_status >= STATUS_INTERVAL_MS) {
+            snprintf(line, sizeof(line),
+                     "[live] callbacks=%lu (+%lu) client=0x%llx store=0x%llx capacity=%llu "
+                     "occupied=%llu readable=%llu new_or_changed=%lu\r\n",
+                     (unsigned long)callbacks,
+                     (unsigned long)(callbacks - status_callbacks),
+                     (unsigned long long)client, (unsigned long long)state.store,
+                     (unsigned long long)state.capacity,
+                     (unsigned long long)state.occupied,
+                     (unsigned long long)state.readable, state.changes);
+            append_log(log, line);
+            status_callbacks = callbacks;
+            last_status = now;
         }
         Sleep(POLL_INTERVAL_MS);
     }
-    if (cache) HeapFree(GetProcessHeap(), 0, cache);
+    if (state.known) HeapFree(GetProcessHeap(), 0, state.known);
     CloseHandle(log);
     return 0;
 }
