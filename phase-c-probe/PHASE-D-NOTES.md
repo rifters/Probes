@@ -1,6 +1,14 @@
 # Phase D handoff notes (paused 2026-12-06)
 
 Where the Endless Chests successor work stands, so it can be picked up later.
+
+**Read `PHASE-D-HANDOFF.md` first.** It is the user's current Phase D
+specification (v2) and overrides anything here that disagrees with it: the write
+goes through the game's InventoryTx transaction, not a raw component write, and
+it lists the function addresses for build 1317040. It is stored as supplied. The
+addresses and layouts in it come from the user's signature scan and the EMF
+docs; nothing in it has been checked from this workspace, which has no copy of
+the game executable.
 Game: Enshrouded build 1317040 (PE timestamp 1796228141, image size 44544000).
 
 ## Status in one glance
@@ -12,7 +20,7 @@ Game: Enshrouded build 1317040 (PE timestamp 1796228141, image size 44544000).
 | C name reading | **done, confirmed in the game** with probe 0.3.0 |
 | D step 1, pin the count field (read only) | started: two building blocks written and tested, no probe DLL yet |
 | D step 2, id bridge | not started |
-| D step 3, write and confirm | not started; must wait for steps 1 and 2 |
+| D step 3, write and confirm | not started; method now specified in `PHASE-D-HANDOFF.md`; must wait for steps 1 and 2 |
 
 Nothing has ever been written to game data. Every DLL so far only reads.
 
@@ -65,37 +73,30 @@ Not established: which chest carries which name. The ECS link (chest entity to
 its CustomPlayerString id) is still unbuilt. The entry was unhooked in that
 session, so chaining onto another mod's entry hook is only Wine-tested.
 
-## Phase D as instructed by the user
+## Phase D specification
 
-Three steps, one at a time, stop and report after each, no fill logic yet.
+The full text is in `PHASE-D-HANDOFF.md`. In short: three steps, one at a time,
+stop and report after each, no fill logic yet.
 
 1. **Pin the count field, read only.** Scratch chest with exactly 7 Wood Logs
-   in one slot and 3 Stone in another. Read chest -> InventorySetup ->
-   linksEntities -> page entity -> Inventory -> slots[8]. Dump the full bytes of
-   both slots. The count field is the offset that holds 7 in one and 3 in the
-   other. Also record the other fields (notably `pide`). If no single offset
-   holds 7 and 3, stop and report the raw bytes.
-2. **Verify the id bridge.** Live `ItemStack.id` must equal the catalog id.
-   Cross-check with ItemInfoLookup: debug name at `+0x820`, max stack at `+0x14`.
-   Stop on any mismatch.
-3. **Write and confirm**, only after 1 and 2 pass. Empty, unnamed scratch chest.
-   Write 7 Wood Logs, read back, the user checks in game, then save, reopen,
-   quit to menu and reload. Repeat with 1 Bronze Sword and 500 Rough Stone
-   Block. Stop on any rejected or reverted write. Clear the chest afterwards.
+   and 3 Stone. The EMF layout says a slot is `{u32 itemId, u32 count, u32 pide}`
+   with the count at `+4`; confirm it live and record the `pide` values.
+2. **Verify the id bridge.** Live item id equals catalog id; cross-check with
+   ItemInfoLookup (debug name `+0x820`, max stack `+0x14`).
+3. **Write and confirm** on an unnamed scratch chest, through
+   `InventoryTx_init` -> `addItems` -> `InventoryTx_commit`. 7 Wood Logs, then
+   1 Bronze Sword, then 500 Rough Stone Block, each checked in game and across a
+   save and reload.
 
-Anchors (image base `0x140000000`): GetEntityComponent `0x1409b9520`, GetEntity
-`0x1409b8fc0`, ViewInit `0x1409ce590`, ItemInfoLookup `0x140eb4fc0`,
-UiCommandLoop `0x140856b60`.
+Rules from the handoff that change earlier assumptions in this repo:
 
-Test items from the user (catalog at
-`C:\Users\Sobee\AppData\Local\Kiln\catalog\client.json` on the user's PC):
+- The UiCommandLoop callsite at RVA `0x008574b4` belongs to Kiln. Keep using the
+  entry hook at RVA `0x00856b60`, which chains onto an existing entry hook.
+- For the read-only steps, null and capacity guarded reads are enough. Do not
+  build heavier fault guards for them.
+- The "PC NAME PROBE 2" chest can be used to identify the scratch chest by name.
 
-| Item | Debug name | Catalog id | Max stack |
-|---|---|---|---|
-| Wood Logs | `Material_T1_Wood_Logs` | `0x2b0cf1d5` (722268629) | 250 |
-| Bronze Sword | `Weapon_T1_1H_SwordEpic_01` | `0x43108313` | 1 |
-| Rough Stone Block | `Block_T1_Stone_Rough_CRAFTING` | `0x81ae592d` | 5000 |
-| Stone | to be looked up in `client.json` | unknown | unknown |
+Stone's catalog id is still to be looked up in `client.json` for step 2.
 
 ## What exists for step 1
 
@@ -105,15 +106,16 @@ Written and passing under Wine, but not yet used by any probe DLL:
   allocated near the game code. A call another mod already redirected stays in
   the chain. Meant for the six ViewInit call sites below.
 - `src/fault_guard.c`: runs a four-argument function so that an access
-  violation fails the call instead of crashing the game. Meant for calling
-  GetEntity and GetEntityComponent. It abandons the faulting call's frames, so
-  it is for these short lookups only, and one thread at a time.
+  violation fails the call instead of crashing the game. It abandons the
+  faulting call's frames, so it suits short lookups only, one thread at a time.
+  The handoff says guarded reads suffice for steps 1 and 2, so treat this as
+  optional and leave it out unless a step needs it.
 - `src/code_memory.c`: shared non-faulting copy and executable-address check.
 
 Not written. A first draft of an entity-table reader and an inventory layout
 helper was interrupted before it was saved; neither is in the repo.
 
-## Proposed design for the step 1 probe (not built, not agreed)
+## Proposed design for the step 1 probe (not built, not agreed; predates the handoff)
 
 1. Keep the 0.3.0 entry hook for the client pointer.
 2. Learn the ECS registries the way Quick Deposit does: redirect the ViewInit
@@ -125,14 +127,15 @@ helper was interrupted before it was saved; neither is in the repo.
    Quick Deposit redirects these same calls, so expect them to be redirected
    already when it is loaded; that is what the chaining is for.
 3. On the game's UI thread, inside the entry hook, call GetEntity and
-   GetEntityComponent through the fault guard. Signatures in Quick Deposit:
+   GetEntityComponent, with null and capacity checks on what they return.
+   Signatures in Quick Deposit:
    `uint8_t* GetEntity(void* iter, uint32_t id)` with `iter = {desc, 0}` and
    `*(desc + 0x30) = registry`;
    `void** GetEntityComponent(void* out16, void* registry, uint16_t* type, uint32_t id)`,
    component data is `*result`.
-4. Find the Wood Logs slot by its id rather than by trusting a layout: look for
-   an Inventory component holding `0x2b0cf1d5`, then dump the whole page as raw
-   bytes, plus the Stone slot. The 7-and-3 offset falls out of the bytes.
+4. Find the scratch chest, either by its "PC NAME PROBE 2" name or by looking
+   for an Inventory component holding Wood Logs (`0x2b0cf1d5`), then dump the
+   whole page as raw bytes. The 7-and-3 offset falls out of the bytes.
 5. Log raw bytes and candidate offsets; write nothing.
 
 Layout candidates to test, all from Quick Deposit's source for older builds:
@@ -156,15 +159,39 @@ Layout candidates to test, all from Quick Deposit's source for older builds:
   the handle at `client + 0x466b44`; client world at `client + 0x47d4e0`. Both
   offsets are from the old build and unverified here.
 
-## Risk to settle before step 3
+## Write method and what is still open for step 3
 
-Quick Deposit never writes inventory components. Its source says it moves
-items by sending UI commands "so the host validates and performs every
-transfer". The registry reachable from the client may be a copy the host
-overwrites, in which case a raw component write would show up and then revert,
-or never persist. Step 3 is the test for that. If it reverts, the write path has
-to go through the game's own transfer command instead (UiDispatch, command
-`0x2c`), which is a different piece of work.
+An earlier version of these notes drew the write risk from Quick Deposit alone.
+That was too narrow. The handoff settles the method from the EMF inventory docs
+(`matenm/emf-enshrouded`, `docs/engine_parts/re_inventory_api.md` and
+`inventory_crafting.md`): do not write Inventory component memory, because that
+skips the pide spawn, the InventoryEmptyState update and the knowledge triggers.
+Use the transaction. Addresses, the `addItems` signature, the 0x71B0-byte tx and
+the 0xF0-byte setup block are all in `PHASE-D-HANDOFF.md`.
+
+Open before step 3 can be built, as the handoff itself states:
+
+- **Hook point not pinned.** `inventory_actions` (`0x1403fd610` on the old
+  build) matched nowhere on 1317040. It has to be found by disassembling a
+  caller of `addItems` (`0x140417740`) and looking for the 0x1B0-byte iterator,
+  or replaced by another server program with the same accessors
+  (`player_crafting`). The setup block is filled from that program's iterator,
+  so step 3 cannot run without it. This needs the game executable or a
+  read-only diagnostic that lists callers of `addItems`.
+- **Constructor is a candidate only.** `InventoryTx_ctor` at `0x1412c4550` is
+  unconfirmed. Inline it instead (zero the tx, set up the inline arrays), which
+  needs the array layout from the EMF docs.
+- **Thread and world.** The transaction runs inside a server-world program, not
+  on the UI thread the name probe hooks. Single player hosts that world, but the
+  write code has to run from the server program's hook.
+- Read the two EMF documents before writing any step 3 code. They have not been
+  read from this workspace yet.
+
+Other public sources found by a GitHub search on 2026-12-06, file names only,
+contents not read: ShroudForge (`bonsaibauer/shroudforge`, evidence docs on
+native crafting transactions and an inventory-transaction inspector) and Kiln
+(`frostdev-ops/kiln`, `native/services/items/`, including `pide.cpp`). All three
+repositories are MIT licensed.
 
 ## Rebuilding the test setup
 
@@ -215,9 +242,12 @@ All of these passed on 2026-12-06 with the sources in this commit.
 
 ## Next actions
 
-1. Agree the step 1 design above, or change it.
-2. Write the entity-table reader and slot dump, with host tests.
-3. Build a step 1 probe DLL, test it under Wine against a simulated registry,
-   then hand it over with install steps.
-4. The user sets up the 7 Wood Logs and 3 Stone chest, runs it, sends the log.
-5. Look up Stone's catalog id in `client.json` for step 2.
+1. Read `PHASE-D-HANDOFF.md`, then the two EMF inventory documents.
+2. Step 1: write the entity-table reader and slot dump with host tests, build a
+   read-only probe, test it under Wine against a simulated registry, hand it
+   over with install steps.
+3. The user sets up the 7 Wood Logs and 3 Stone chest, runs it, sends the log.
+   Stop and report.
+4. Step 2: look up Stone's id in `client.json`, compare live ids with the
+   catalog and with ItemInfoLookup. Stop and report.
+5. Before step 3: pin the server program to hook and settle the tx constructor.

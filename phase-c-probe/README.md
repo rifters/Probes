@@ -20,7 +20,8 @@ tested under Wine. The probe lists strings in the store; it does not yet tie a
 string to a particular chest.
 
 **Work in progress:** Phase D (inventory read, then write) has started.
-`PHASE-D-NOTES.md` records where it stands and what is next.
+`PHASE-D-HANDOFF.md` is the current specification, including the write method;
+`PHASE-D-NOTES.md` records where the work stands and what is next.
 
 ## Controller diagnostic
 
