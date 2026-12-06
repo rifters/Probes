@@ -1,43 +1,44 @@
-# Hookless Phase C name probe 0.1.1
+# Phase C client-capture name probe 0.2.0
 
-This probe does **not** hook or patch game code and does not write to game
-memory. It polls the build-1317040 G chain and custom string store using
-`ReadProcessMemory`, logging new string entries after the initial baseline.
-The G-chain and store offsets are not yet live-verified. Version 0.1.1 reports
-the exact pointer-chain or store-read stage that fails.
+This probe targets Enshrouded build 1317040. It redirects one verified
+`UiCommandLoop` callsite to a small forwarding function, captures the app
+argument, then calls the original function unchanged. The worker follows the
+Quick Deposit app → UI → client chain and reads the client string store with
+`ReadProcessMemory`. It does not modify inventory or chest data.
+
+The callsite and target are checked against the expected bytes and RVAs before
+the probe patches the call displacement. If another mod changed those bytes,
+the probe stops without installing the redirect. This is native code patching:
+test on a scratch-world setup, expect startup stability to need live
+confirmation, and do not load it alongside mods that alter the same callsite.
 
 ## Test steps
 
 1. Back up `controller.ini` and `controller-registry.ini`.
-2. Put `phase-c-nameprobe-0.1.1.dll` beside the controller's `dinput8.dll`.
-3. Add this block to `controller.ini` without removing other entries:
+2. Remove the old 0.1.x name-probe DLL and replace its existing mod entry with
+   this one:
 
    ```ini
    [mod]
-   path = phase-c-nameprobe-0.1.1.dll
-   id = phase-c-nameprobe-0.1.1
+   path = phase-c-nameprobe-0.2.0.dll
+   id = phase-c-nameprobe-0.2.0
    ```
 
-4. Launch once. The novelty gate should block the new DLL and print an approval
-   block in `controller-report.txt`. Review and add that block to
-   `controller-registry.ini`.
-5. Relaunch and load the world. Wait for `[store] baseline established` in
-   `phase-c-nameprobe.log`.
-6. On a scratch chest, set or change the custom name to a unique test string
-   such as `PC NAME PROBE 1`. Wait a few seconds, then exit the game.
-7. Send `phase-c-nameprobe.log`. A successful result should include the
-   unique test string with its string ID.
+3. Launch once. If the novelty gate blocks the DLL, review its approval block
+   in `controller-report.txt`, add it to `controller-registry.ini`, and relaunch.
+4. Load the world and check `phase-c-nameprobe.log` beside the DLL. The expected
+   sequence is `[hook] ... forwarding enabled`, `[client] ready`, and
+   `[store] baseline established`.
+5. Only after the baseline appears, rename a scratch chest to a unique label
+   such as `PC NAME PROBE 2`. Wait a few seconds, exit the game, and send the
+   log. A successful result should include the label and its string ID.
 
-The probe only observes strings added or changed after its baseline. Renaming a
-scratch chest is the in-game test action; do not use a chest containing anything
-you care about. The DLL itself does not rename, empty, or otherwise alter the
-chest.
-
-If the log shows `[wait]`, send the full log; the message names the first
-unreadable, null, or unexpected pointer in the chain. If the baseline succeeds
-but the renamed chest name does not appear, that name may not be stored in this
-client string store; the next investigation will use the known ECS registry
-route. The probe starts a fresh log each time the game loads it.
+If the log contains `[error]`, send the full log and do not retry the chest
+rename. If it stays at `[wait] waiting for UiCommandLoop app argument`, the
+redirect was installed but its caller has not run. If it reports a client-chain
+or store error, send that message; it identifies the first pointer that failed.
+The probe starts a fresh log each time it is loaded.
 
 To remove the probe, exit the game, remove its `[mod]` block from
-`controller.ini`, and remove the DLL. Do not remove any other mod entries.
+`controller.ini`, and remove the DLL. Restart the game after removal so the
+patched callsite and pinned process state are no longer active.

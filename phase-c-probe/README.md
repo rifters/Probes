@@ -1,9 +1,10 @@
 # Phase C name-reading probe
 
-**Prototype only: do not build, install, or run the DLL.** The current native
-code is incomplete and its hook and shutdown behavior have not been verified.
-It does not yet read chest entities or associate names with chests. The static
-scanner is separate; its results cannot prove live name reading.
+**The live name probe is experimental.** Version 0.2.0 redirects one
+build-locked `UiCommandLoop` callsite and forwards to the original function to
+capture the app pointer. The callsite was identified from the 0.1.7 diagnostic,
+but the redirect, app/client chain, and string store still need live validation.
+It does not yet associate a string ID with a particular chest.
 
 ## Controller diagnostic
 
@@ -36,7 +37,8 @@ This is a new implementation. The original Phase C scanner and probe source refe
 ## Purpose
 
 The goal is to read a known chest's name in Enshrouded build 1317040 without
-changing inventories or saved game state.
+changing inventories or saved game state. Version 0.2.0 reads the client string
+store after capturing the client through the verified `UiCommandLoop` caller.
 
 The planned probe needs to:
 
@@ -44,11 +46,9 @@ The planned probe needs to:
 2. Discover a chest entity and read its `CustomPlayerString` ID.
 3. Resolve that ID in the client string store and log the matching name.
 
-The client/registry acquisition and chest discovery are **not implemented**.
-Quick Deposit obtains the client via a UI-loop hook and learns the registry via
-redirected system calls; hooking changes process code and requires compatibility
-and threading validation even if no game inventory is written. A safer approach
-must be established before the prototype is built.
+Client capture is implemented experimentally in `src/nameprobe.c` by
+redirecting one verified callsite. This patches process code and is not yet
+live-verified. Chest discovery and registry selection remain unimplemented.
 
 ## Live gate
 
@@ -81,9 +81,12 @@ No ECS write or catalog operation is included in this project.
 - `src/probe.cpp` — incomplete, unsafe native DLL draft; do not run.
 - `build.cmd` — intentionally disabled.
 - `src/diagnostic.c`, `src/pattern_scan.c` — separate read-only diagnostic.
+- `src/callsite.c`, `tests/callsite_test.c` — expected caller/call target
+  validation and its synthetic test.
 - `build-diagnostic.cmd` — diagnostic-only build command.
 - `probe.ini.example` — proposed configuration, not yet implemented.
-- `controller.ini.example` — future name-probe entry; do not use yet.
+- `NAMEPROBE.md` — install and scratch-chest test steps for version 0.2.0.
+- `build-nameprobe.cmd` — builds the versioned x64 name-probe DLL.
 
 ## Known live offsets
 
