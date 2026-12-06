@@ -1,21 +1,21 @@
-# Hookless Phase C name probe 0.1.0
+# Hookless Phase C name probe 0.1.1
 
-This is the first live name probe. It does **not** hook or patch game code and
-does not write to game memory. It polls the build-1317040 G chain and the
-custom string store using `ReadProcessMemory`, logging new string entries after
-the initial baseline. The G-chain and store offsets are not yet live-verified;
-this build exists to test those assumptions safely.
+This probe does **not** hook or patch game code and does not write to game
+memory. It polls the build-1317040 G chain and custom string store using
+`ReadProcessMemory`, logging new string entries after the initial baseline.
+The G-chain and store offsets are not yet live-verified. Version 0.1.1 reports
+the exact pointer-chain or store-read stage that fails.
 
 ## Test steps
 
 1. Back up `controller.ini` and `controller-registry.ini`.
-2. Put `phase-c-nameprobe-0.1.0.dll` beside the controller's `dinput8.dll`.
+2. Put `phase-c-nameprobe-0.1.1.dll` beside the controller's `dinput8.dll`.
 3. Add this block to `controller.ini` without removing other entries:
 
    ```ini
    [mod]
-   path = phase-c-nameprobe-0.1.0.dll
-   id = phase-c-nameprobe
+   path = phase-c-nameprobe-0.1.1.dll
+   id = phase-c-nameprobe-0.1.1
    ```
 
 4. Launch once. The novelty gate should block the new DLL and print an approval
@@ -33,10 +33,11 @@ scratch chest is the in-game test action; do not use a chest containing anything
 you care about. The DLL itself does not rename, empty, or otherwise alter the
 chest.
 
-If the log stays at `[wait]`, the current-build G chain or store layout did not
-resolve. If the baseline succeeds but the renamed chest name does not appear,
-that name may not be stored in this client string store; the next investigation
-will use the known ECS registry route.
+If the log shows `[wait]`, send the full log; the message names the first
+unreadable, null, or unexpected pointer in the chain. If the baseline succeeds
+but the renamed chest name does not appear, that name may not be stored in this
+client string store; the next investigation will use the known ECS registry
+route. The probe starts a fresh log each time the game loads it.
 
 To remove the probe, exit the game, remove its `[mod]` block from
 `controller.ini`, and remove the DLL. Do not remove any other mod entries.
