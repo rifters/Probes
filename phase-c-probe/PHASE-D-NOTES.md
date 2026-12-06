@@ -5,11 +5,12 @@ Where the Endless Chests successor work stands, so it can be picked up later.
 **Read `PHASE-D-HANDOFF.md` first.** It is the user's current Phase D
 specification (v2) and overrides anything here that disagrees with it: the write
 goes through the game's InventoryTx transaction, not a raw component write, and
-it lists the function addresses for build 1317040. It is stored as supplied. The
-addresses and layouts in it come from the user's signature scan and the EMF
-docs; nothing in it has been checked from this workspace, which has no copy of
-the game executable.
-Game: Enshrouded build 1317040 (PE timestamp 1796228141, image size 44544000).
+it lists the function addresses for build 1317040. It is stored as supplied.
+
+**Addresses: use the handoff's, and only those.** The user has already verified
+them on build 1317040, so they do not need re-checking. The EMF docs list
+addresses and RVAs for the OLD build 1269579. Never take an address from the
+docs; calling one would hit the wrong code on this build.
 
 ## Status in one glance
 
@@ -184,8 +185,19 @@ Open before step 3 can be built, as the handoff itself states:
 - **Thread and world.** The transaction runs inside a server-world program, not
   on the UI thread the name probe hooks. Single player hosts that world, but the
   write code has to run from the server program's hook.
-- Read the two EMF documents before writing any step 3 code. They have not been
-  read from this workspace yet.
+
+How to use the EMF documents (not yet read from this workspace): read them for
+method, not for addresses. What is needed from them is the detail for the two
+open items above:
+
+- for pinning `inventory_actions`: the hook approach, the 0x1B0-byte iterator
+  layout and its accessors (`re_inventory_api.md` section 1), and how the 0xF0
+  setup block is filled from that iterator;
+- for the constructor: what the inline version does, meaning which arrays are
+  set up after zeroing the tx, so the candidate can be confirmed or inlined.
+
+Every address used in code comes from `PHASE-D-HANDOFF.md`. A function the
+handoff does not list has to be found on build 1317040 before it is called.
 
 Other public sources found by a GitHub search on 2026-12-06, file names only,
 contents not read: ShroudForge (`bonsaibauer/shroudforge`, evidence docs on
@@ -242,7 +254,8 @@ All of these passed on 2026-12-06 with the sources in this commit.
 
 ## Next actions
 
-1. Read `PHASE-D-HANDOFF.md`, then the two EMF inventory documents.
+1. Read `PHASE-D-HANDOFF.md`, then the two EMF inventory documents for method
+   only. Their addresses are for build 1269579 and must not be used.
 2. Step 1: write the entity-table reader and slot dump with host tests, build a
    read-only probe, test it under Wine against a simulated registry, hand it
    over with install steps.
