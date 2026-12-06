@@ -1,0 +1,35 @@
+{
+  "build": "1317040",
+  "patterns": [
+    {
+      "name": "UiCommandLoop",
+      "pattern": "40 55 53 56 57 41 54 41 55 41 56 41 57 48 8D 6C 24 E1 48 81 EC A8 00 00 00 48 8D 81 B8 55 03 00",
+      "base_address": "0x140856b60",
+      "walk_hint": "first byte"
+    },
+    {
+      "name": "GetEntityComponent",
+      "pattern": "40 53 48 83 EC 20 48 8B D9 E8 ?? ?? ?? ?? 48 8B C3 48 83 C4 20 5B C3 CC CC CC CC CC CC CC CC CC 4C 8B D1",
+      "base_address": "0x1409b9520",
+      "walk_hint": "first byte"
+    },
+    {
+      "name": "GetEntity",
+      "pattern": "40 53 48 83 EC 20 48 8B 01 89 54 24 38 48 8D 54 24 38 48 8B 58 30 48 8D 8B 48 01 00 00 E8 ?? ?? ?? ?? 48 3B 83 58 01 00 00 73 ?? 48 8B 8B 88 01 00 00 48 8D 04 C1 48 85 C0 74 ?? 48 8B 00 48 83 C4 20 5B C3 33 C0 48 83 C4 20 5B C3 CC CC CC CC 40 53",
+      "base_address": "0x1409b8fc0",
+      "walk_hint": "first byte"
+    },
+    {
+      "name": "ViewInit",
+      "pattern": "48 89 5C 24 10 55 56 57 41 54 41 55 41 56 41 57 48 83 EC 60",
+      "base_address": "0x1409ce590",
+      "walk_hint": "first byte"
+    },
+    {
+      "name": "ItemInfoLookup",
+      "pattern": "89 4C 24 08 48 83 EC 28 85 C9 74 ?? 48 8D 4A 38 48 8D 54 24 30 E8 ?? ?? ?? ?? 48 85 C0 74 ??",
+      "base_address": "0x140eb4fc0",
+      "walk_hint": "first byte"
+    }
+  ]
+}

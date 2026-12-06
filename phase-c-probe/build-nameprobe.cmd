@@ -15,7 +15,7 @@ if not exist "%MINHOOK_DIR%\include\MinHook.h" (
 )
 x86_64-w64-mingw32-gcc -std=c11 -O2 -Wall -Wextra -Werror -shared -static-libgcc ^
   -I"%MINHOOK_DIR%\include" ^
-  "%~dp0src\nameprobe.c" "%~dp0src\direct_hook.c" ^
+  "%~dp0src\nameprobe.c" "%~dp0src\direct_hook.c" "%~dp0src\code_memory.c" ^
   "%~dp0src\entry_guard.c" "%~dp0src\client_chain.c" ^
   "%MINHOOK_DIR%\src\hook.c" "%MINHOOK_DIR%\src\buffer.c" ^
   "%MINHOOK_DIR%\src\trampoline.c" "%MINHOOK_DIR%\src\hde\hde64.c" ^

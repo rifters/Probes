@@ -11,10 +11,16 @@ runs after the probe. Any other entry bytes are refused and left unchanged.
 Each call derives `ui = *(app + 0x358e0)` and `client = *(ui + 0x1b8)`. A
 separate thread reads the custom string store at `client + 0xf0` and writes the
 log. The hook and the chaining were exercised under Wine against generated code
-(see Tests). **None of it has run in the game yet.** Whether the hook receives
-frames there, and whether the store offset and layout hold on build 1317040, is
-what the 0.3.0 log is meant to show. The probe lists strings in the store; it
-does not yet tie a string to a particular chest.
+(see Tests). **0.3.0 ran in the game on 2026-12-06 and read chest names**: the
+hook fired about 60 times a second, the client resolved once the world loaded,
+and the store returned seven names, including the renamed scratch chest. See
+`PHASE-D-NOTES.md` for the log. That was one session, and the function entry was
+unhooked at the time, so chaining onto another mod's entry hook has only been
+tested under Wine. The probe lists strings in the store; it does not yet tie a
+string to a particular chest.
+
+**Work in progress:** Phase D (inventory read, then write) has started.
+`PHASE-D-NOTES.md` records where it stands and what is next.
 
 ## Controller diagnostic
 
@@ -92,6 +98,12 @@ No ECS write or catalog operation is included in this project.
 - `build.cmd` — intentionally disabled.
 - `src/diagnostic.c`, `src/pattern_scan.c` — separate read-only diagnostic.
 - `src/nameprobe.c` — the name probe: hook detour, store reader, log.
+- `src/code_memory.c` — non-faulting memory copy and executable-address check.
+- `src/callsite_redirect.c` — Phase D building block, not yet used by a probe:
+  redirects `call rel32` sites through a nearby relay and keeps a call another
+  mod already redirected in the chain.
+- `src/fault_guard.c` — Phase D building block, not yet used by a probe: runs a
+  game function so that a fault fails the call instead of crashing.
 - `src/direct_hook.c` — installs the `UiCommandLoop` entry hook through MinHook
   and keeps a recognized existing hook in the chain.
 - `src/entry_guard.c`, `tests/entry_guard_test.c` — classifies the bytes at the
@@ -112,6 +124,10 @@ and `tests/pattern_scan_test.c`, each with the matching file in `src/`.
 
 Windows or Wine, linked with the pinned MinHook sources:
 
+- `tests/callsite_redirect_windows_test.c` redirects generated calls: plain,
+  already redirected by another hook, not a call, and leading into data.
+- `tests/fault_guard_windows_test.c` runs calls that fault at several depths
+  and checks the caller's state survives.
 - `tests/direct_hook_windows_test.c` hooks generated code that starts with the
   `UiCommandLoop` prologue: unhooked, behind each recognized foreign jump, with
   unknown bytes, and with a jump into non-executable memory.
@@ -125,8 +141,8 @@ variable and skips the game-build check. Never install it in the game.
 ## Known live offsets
 
 The app UI offset was supplied from build-1317040 executable analysis; the
-remaining Quick Deposit offsets come from an older build. All require live
-validation:
+others come from Quick Deposit's older build. The 0.3.0 run read names through
+all of them, so they hold on build 1317040:
 
 - App UI pointer: `app + 0x358e0`
 - UI client pointer: `ui + 0x1b8`

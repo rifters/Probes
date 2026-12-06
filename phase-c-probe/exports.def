@@ -1,0 +1,3 @@
+LIBRARY phase-c-nameprobe
+EXPORTS
+    PhaseCNameProbeVersion

@@ -1,26 +1,8 @@
 #include "direct_hook.h"
+#include "code_memory.h"
 #include "MinHook.h"
 
 #include <string.h>
-
-static int copy_memory(uintptr_t address, void* output, SIZE_T length) {
-    SIZE_T copied = 0;
-    return ReadProcessMemory(GetCurrentProcess(), (void*)address, output, length,
-                             &copied) && copied == length;
-}
-
-static int executable_destination(uintptr_t address) {
-    MEMORY_BASIC_INFORMATION memory;
-    DWORD protection;
-    if (!VirtualQuery((void*)address, &memory, sizeof(memory)) ||
-        memory.State != MEM_COMMIT ||
-        (memory.Protect & (PAGE_GUARD | PAGE_NOACCESS)))
-        return 0;
-    protection = memory.Protect & 0xff;
-    return protection == PAGE_EXECUTE || protection == PAGE_EXECUTE_READ ||
-           protection == PAGE_EXECUTE_READWRITE ||
-           protection == PAGE_EXECUTE_WRITECOPY;
-}
 
 const char* InstallUiEntryHook(void* target, void* detour,
                                PVOID volatile* original,
@@ -32,7 +14,7 @@ const char* InstallUiEntryHook(void* target, void* detour,
     MH_STATUS status;
 
     memset(info, 0, sizeof(*info));
-    if (!copy_memory(address, info->before, sizeof(info->before)))
+    if (!CodeCopy(address, info->before, sizeof(info->before)))
         return "UiCommandLoop entry unreadable";
     info->kind = DecodeUiEntry(info->before, sizeof(info->before), address,
                                &info->existing_destination);
@@ -41,7 +23,7 @@ const char* InstallUiEntryHook(void* target, void* detour,
     if (info->kind != UI_ENTRY_ORIGINAL &&
         ((info->existing_destination >= address &&
           info->existing_destination < address + UI_ENTRY_SNAPSHOT_SIZE) ||
-         !executable_destination(info->existing_destination)))
+         !CodeIsExecutable(info->existing_destination)))
         return "existing UiCommandLoop hook leads to a non-executable address";
 
     status = MH_Initialize();
@@ -51,7 +33,7 @@ const char* InstallUiEntryHook(void* target, void* detour,
         error = MH_StatusToString(status);
         goto fail;
     }
-    if (!copy_memory(address, recheck, sizeof(recheck)) ||
+    if (!CodeCopy(address, recheck, sizeof(recheck)) ||
         memcmp(info->before, recheck, sizeof(recheck)) != 0) {
         error = "UiCommandLoop entry changed while preparing the hook";
         goto fail;
@@ -62,7 +44,7 @@ const char* InstallUiEntryHook(void* target, void* detour,
         error = MH_StatusToString(status);
         goto fail;
     }
-    if (!copy_memory(address, info->after, sizeof(info->after)))
+    if (!CodeCopy(address, info->after, sizeof(info->after)))
         memset(info->after, 0, sizeof(info->after));
     return NULL;
 

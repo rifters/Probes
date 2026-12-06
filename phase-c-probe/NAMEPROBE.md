@@ -16,10 +16,11 @@ not write inventory, chest, or save data, and it sends nothing anywhere.
   the chain and still runs. Entry bytes the probe does not recognize are left
   alone and the probe stops with `[error]`.
 
-So far this is verified only against generated code under Wine, including an
-entry that another hook had already patched. It has not run in the game. A
-crash is possible with any code hook: test in a scratch world, and do not
-hot-reload other mods while the probe is loaded.
+It ran in the game once (2026-12-06) and read chest names; the entry was
+unhooked in that session. Chaining onto an entry another mod already hooked is
+tested only against generated code under Wine. A crash is possible with any
+code hook: test in a scratch world, and do not hot-reload other mods while the
+probe is loaded.
 
 ## Test steps
 

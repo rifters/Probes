@@ -1,6 +1,8 @@
 # Endless Chests successor — BUILD PLAN (plan only, no build)
 
-**Status:** PLAN — for Eric's approval before any build is attempted. Nothing here has been built. Per his builds rule, this plan goes to him first; no build step runs without his go.
+**Status:** UPDATED PLAN — the static investigation is complete, but no successor build or live probe has been run. Eric's plan approval is still required before any build step or delivery.
+
+**Revision:** Dec 5, 2026 — Phase A anchor work is complete for build 1317040. Phase B is resolved in favor of Kiln's `client.json` catalog for complete display-name → ItemId lookup; the catalog contains 4,386 real items. The remaining gates are live name resolution (Phase C) and live catalog-ID/item-write verification (Phase D).
 
 **Date:** Dec 5, 2026
 **Working title:** RiftedEndlessChests v0.1.0 (final name is Eric's call)
@@ -39,7 +41,7 @@
 A native DLL, loaded by Eric's controller, that watches the chests in his world and:
 
 1. **Reads chest custom names** from the game's string store (the native route — SET Lua cannot see name text, proven Nov 7).
-2. **Matches a name** against a small curated catalog: individual item names + a small curated group set (see below). Matching is case-insensitive, exact (no fuzzy), same as Endless Chests.
+2. **Matches a name** against the Kiln `client.json` catalog: every item with an English `displayName`, plus the curated groups supported by the MVP. Matching is case-insensitive and exact (no fuzzy matching), same as Endless Chests.
 3. **Fills a recognised named chest** with the matching items, following Endless Chests' layout rules for the covered types: building/decorating/resource/food selections band-fill consecutive slots; arrows and simple utility supplies get one stack per type. Original stack limits are retained.
 4. **Refills on withdrawal** — when items are taken out, the missing stacks are topped back up (periodic tick poll in v0.1).
 5. **Recognised rename replaces contents** (all contents deleted, including valuables — same warning as Endless Chests: remove valuables first).
@@ -49,7 +51,7 @@ A native DLL, loaded by Eric's controller, that watches the chests in his world 
 
 ### What v0.1 does NOT do (deferred to v0.2+)
 
-- **The full Endless Chests catalog is NOT the MVP.** Endless Chests ships 1,055 groups and 3,781 bindings. v0.1 covers a curated subset only (see below). Growing the catalog is the v0.2 job, once the fill/refill machinery is proven.
+- **No new item catalog is required for individual items.** v0.1 loads any English item `displayName` present in Kiln's `client.json`. The 195 known group definitions remain a separate, bounded MVP scope rather than a requirement to implement all 1,055 groups.
 - **No gear rarity / unlock / level suffix parsing.** No `Swords Level 52`, no `Swords L52 R`, no `Unlock 0–5`, no rarity suffixes (Common/Uncommon/Rare/Epic/Legendary). Gear in v0.1 is plain item names only, at whatever the item's default is. The suffix grammar is a v0.2 feature.
 - **No gem levels** (Gems Level 1–50) and **no spell tiers** (Spells Level 1–8). Gems and spells by plain name only in v0.1, if they are in the curated catalog at all.
 - **No Magic chests.** Magic containers stay OFF, matching Endless Chests' default. Ordinary 24/32/40/56-slot storage templates only.
@@ -57,15 +59,12 @@ A native DLL, loaded by Eric's controller, that watches the chests in his world 
 - **No custom group definitions beyond the curated set.** Aliases (name → existing item/group) are in; inventing new groups from arbitrary members is v0.2.
 - **No UI / overlay.** Log file only. A SET-style overlay or in-game panel is out of scope for v0.1.
 
-### The v0.1 curated catalog (Eric picks the exact list)
+### The v0.1 catalog
 
-The catalog is a hand-built list, not the full 1,055 groups. Proposed starting point (Eric edits this — it's his call what he actually uses):
-
-- **Individual items:** the building blocks, common materials, food, and arrows he reaches for most (e.g. Rough Stone Block, Rough Wood Block, the common ores, Wood Logs, Stone, basic food, the arrow types he uses).
-- **Groups (small, curated):** a handful of the most-used Endless Chests groups, e.g. `Starter Blocks`, `Stone Blocks`, `Wood Blocks`, `Arrows`, plus whatever he names. The group definitions come from Endless Chests' own `endless-chests.ini` [Groups] section (195 group entries, all by display name) — v0.1 copies a small subset of those definitions, it does not re-derive the whole file.
-- **Aliases:** name → item/group shortcuts, same mechanism as Endless Chests (aliases target items or groups, never other aliases).
-
-The exact MVP list is decided in Phase B (below) — Eric names the items/groups he wants, Remy builds the catalog from that list. The catalog lives in the INI, so it can grow without a rebuild.
+- **Individual items:** loaded dynamically from Kiln's `client.json`. Any item with a unique English `displayName` can be named in a chest.
+- **Groups:** a small curated set of useful groups from the existing Endless Chests `endless-chests.ini`, for example `Starter Blocks`, `Stone Blocks`, `Wood Blocks`, and `Arrows`. Full 1,055-group parity is not required for v0.1.
+- **Aliases:** name → item/group shortcuts, using the same bounded alias shape as Endless Chests. Aliases target items or existing groups, never other aliases.
+- **Collisions and missing names:** duplicate `displayName` values are logged and unresolved rather than guessed. Items without `displayName` are not matched by typed display name.
 
 ---
 
@@ -87,24 +86,27 @@ The exact MVP list is decided in Phase B (below) — Eric names the items/groups
 
 ### Phase B — Item catalog: how a name becomes an item (the biggest open question)
 
-**What it does:** Settle the name → item-ID mapping route, and build the v0.1 curated catalog from it.
+**What it does:** Settle the name → item-ID mapping route and verify the live bridge.
 
 **Already proven (source):**
 - Endless Chests' own catalog is **name-only**. Its `endless-chests.ini` has 195 `[Groups]` entries, every member listed by display name (e.g. `Starter Blocks = Rough Stone Block | Rough Wood Block | Rough Flintstone Block`), and the file contains **zero GUIDs** (grep-verified). So Endless Chests resolves display names to items at runtime through its own internal machinery — machinery we do NOT have source for. The successor cannot copy that mapping from the ini; it needs its own route.
-- Item identity IS readable live: chestprobe 0.1.3 (set-3.log, Nov 7, 01:30 EST) proved `ItemStack {id: ItemId, data: ItemData}` is readable from a chest's Inventory, and recorded a real item id (722268629, the magic-pool fingerprint appearing in both entity 1032's owner page and entity 1035's first page). So an item's ID can be discovered by putting the item in a chest and reading it back.
+- Item identity IS readable live: chestprobe 0.1.3 (set-3.log, Nov 7, 01:30 EST) proved `ItemStack {id: ItemId, data: ItemData}` is readable from a chest's Inventory, and recorded a real item id (722268629, the magic-pool fingerprint appearing in both entity 1032's owner page and entity 1035's first page).
+- Kiln's real catalog has been built and verified. `client.json` contains 4,386 item entries with `name`, `id`, `guid`, `displayName`, `kind`, `maxStack`, `rarity`, and `tier`.
 - The group definitions themselves are available to copy: the 195 `[Groups]` entries in `endless-chests.ini` and the 1,055 group names in `GROUPS.md`.
 
-**Unknown — three candidate routes, with trade-offs (do not guess which works):**
+**Resolved route:**
 
-| Route | How it would work | Upside | Downside / what must be proven |
-|---|---|---|---|
-| **A. Curate a subset, discover IDs live** (recommended for v0.1) | Eric names the items/groups he wants. For each item, its ID is discovered live: put the item in a chest, read `ItemStack.id` back (chestprobe proved this is readable). The catalog is a hand-built name → ID table in the INI. | Uses only proven machinery. No game-data parsing. The MVP catalog is small, so the per-item discovery is bounded. | Manual per item. Does not scale to the full 1,055 groups — that is a v0.2 problem, not a v0.1 blocker. |
-| **B. Extract the catalog from game data** | Parse the game's item data (kfc / EML data) to build a complete display-name → item-GUID map offline, then ship that map with the mod. | Would give the full catalog in one go. | Unproven: whether a complete name → GUID map can be extracted from the shipped game data, and whether display names in the data match the names players type (localization may sit in a separate table). Needs an investigation step before it can be chosen. |
-| **C. Resolve names at runtime via the game** | Look each typed name up through the game's own item lookup (`ItemInfoLookup`, 0x140E94470 on the old build) or reflection (`Res.get` with GUIDs) at runtime. | No shipped catalog at all; always matches the running game. | Unproven: whether the game exposes a display-name → item lookup at all. `ItemInfoLookup` resolves item INFO from an ID — the reverse direction (name → ID) is not established. Needs an investigation step. |
+| Route | Decision | Reason |
+|---|---|---|
+| **B. Kiln `client.json` catalog** | **Selected** | Provides 4,386 real item entries with exact English `displayName` and hexadecimal `id`. The successor reads the catalog at load and does not run Kiln. |
+| **C. Runtime name lookup** | **Rejected** | `ItemInfoLookup` takes an item ID and returns item information; no verified display-name → ID lookup exists. |
+| **A. Curated live discovery** | **Fallback only** | It remains usable if the Kiln catalog is unavailable, but it does not satisfy the full-item-name scope. |
 
-**How it is resolved:** Phase B starts with route A for the MVP (it needs no new machinery), and runs a bounded investigation into routes B and C in parallel: check whether the game's data files yield a name → GUID map, and whether `ItemInfoLookup`/reflection offers a name lookup. The investigation reports what it found; Eric picks the route for v0.2 growth based on that evidence. Route A is the v0.1 decision regardless — the MVP catalog is small enough that live discovery is practical.
+**How the selected route is used:** at startup, read the Kiln catalog location, index `displayName` case-insensitively, parse `id` from hex to `uint32_t`, and resolve a typed chest name to an item ID. Rebuild detection is handled by reloading or rebuilding the catalog in place; the mod must not ship a copied stale catalog.
 
-**Produces:** The catalog-route decision (A for v0.1; B/C investigation results recorded for v0.2), and the v0.1 curated catalog list — the exact items and groups, chosen by Eric, with their IDs discovered live where route A requires it.
+**Remaining live gate:** compare a known catalog item ID against `ItemStack.id` read from a chest holding that item. If they match, the bridge is confirmed. If they do not match, stop and rework identity resolution before fill logic is built.
+
+**Produces:** the complete catalog reader, collision handling, group catalog subset, and live proof that catalog ID equals item-stack ID.
 
 ### Phase C — Name reading (rebuild the nameprobe)
 
@@ -167,7 +169,7 @@ The exact MVP list is decided in Phase B (below) — Eric names the items/groups
 - Aliases target items or groups, never other aliases. Arbitrary numeric IDs cannot be injected.
 - Layout rules for the covered types: building/decorating/resource/food use consecutive equal bands; arrows and simple utility supplies use one stack per type, unused slots stay empty; original stack limits retained; related families stay together.
 
-**Unknown, and how it is resolved:** The exact v0.1 INI layout is a design decision, not a discovery — it is written in this phase, using Endless Chests' `[Options]` / `[DisabledGroups]` / `[DisabledItems]` / `[Aliases]` / `[Groups]` section shape as the template (the same shape Eric already knows from `endless-chests.ini`), and Eric reviews it before the build. The v0.1 config covers: enable/disable, the curated catalog, aliases, disabled items/groups, poll interval. Magic-chest and gear-suffix options are NOT in the v0.1 config (deferred features).
+**Unknown, and how it is resolved:** The exact v0.1 INI layout is a design decision, not a discovery — it is written in this phase, using Endless Chests' `[Options]` / `[DisabledGroups]` / `[DisabledItems]` / `[Aliases]` / `[Groups]` section shape as the template (the same shape Eric already knows from `endless-chests.ini`), and Eric reviews it before the build. The v0.1 config covers enable/disable, the Kiln catalog location, a small approved group subset, aliases, disabled items/groups, and poll interval. Magic-chest and gear-suffix options are NOT in the v0.1 config (deferred features).
 
 **Produces:** The config spec + a default INI shipped with the mod.
 
@@ -204,7 +206,7 @@ The exact MVP list is decided in Phase B (below) — Eric names the items/groups
 |---|---|---|---|
 | 1 | Find's anchors re-find on the new exe | **Unresolved** (until Phase A runs) | Strongly supported they mostly will — the RAL and SET probes both found their anchors moved-but-present on this same new exe, and Find's patterns are the same family. But not confirmed until the scan runs. Phase A is the gate. |
 | 2 | G-chain / string-store struct offsets hold on the new build | **Unresolved** (until Phase C live test) | Old-build facts a byte scan cannot verify. Only behavioural evidence is Find 1.2.10 working on the old build. Verified live by the known-stringId sanity check in Phase C. |
-| 3 | Item-catalog route (name → item ID) | **Unresolved** (until Phase B investigation) | The biggest open question. Route A (curate + discover IDs live) is proven machinery and is the v0.1 decision. Routes B (extract from game data) and C (runtime lookup) are unproven and are investigated, not assumed. |
+| 3 | Item-catalog route (name → item ID) | **Catalog confirmed; live bridge unresolved** | Kiln Route B is confirmed from the real 4,386-item `client.json`. Phase D must prove that catalog `id` equals live `ItemStack.id`. |
 | 4 | ItemStack write format / count field | **Unresolved** (until Phase D) | Count lives inside `data` (chestprobe 0.1.3), but the exact field was never confirmed — chestprobe 0.1.4's log was never received. Pinned live before any write. |
 | 5 | Refill trigger mechanism | **Strongly supported** (poll) / **Unresolved** (event) | Poll is simple, needs no discovery, and matches Endless Chests' observable behaviour. An inventory-change event has not been identified; it is a v0.2 optimisation, not a v0.1 gate. |
 | 6 | Nameprobe's Nov 8 build outcome | **Unresolved** | Build dispatched Nov 8, still pending at that flush; no delivery or live-test record, no source found in the workspace. Phase C rebuilds from the design; the plan does not depend on finding it. |
@@ -229,7 +231,7 @@ The exact MVP list is decided in Phase B (below) — Eric names the items/groups
 ### Remy does
 
 - Phase A: re-run the anchor scan on the new exe; deliver the drift verdict.
-- Phase B: investigate the catalog routes (B/C); build the v0.1 curated catalog from Eric's list (route A).
+- Phase B: integrate the Kiln catalog reader, index display names, handle collisions/missing names, and verify the live catalog-ID/item-ID bridge.
 - Phase C: rebuild the name-reading probe from the Nov 8 design with the new-exe anchors; verify the string-store chain live.
 - Phase D: pin the ItemStack write format live; prove a write on a scratch chest.
 - Phase E/F: implement the poll trigger and the config/syntax.
@@ -239,7 +241,7 @@ The exact MVP list is decided in Phase B (below) — Eric names the items/groups
 ### Eric does
 
 - **Approves this plan** (or edits it) before any build is attempted. This is the gate.
-- **Picks the v0.1 catalog** — the items and groups he actually wants the MVP to cover. (Remy proposes a starting list; Eric edits it.)
+- **Chooses the bounded group subset** — individual items come from Kiln's full catalog; Eric approves the small set of named groups to ship in v0.1.
 - **Live test 0.3.7-beta on the Dec 3 hotfix** — tells Remy whether it works, which sets the urgency.
 - **Live tests the probe and the DLL** — nameprobe log check (Phase C), scratch-chest write check (Phase D), and the v0.1 test steps in Phase G (fill, refill, rename, Empty, resume).
 - **Installs the DLL** via the controller (novelty-gate approval flow) — Remy does not install into the game folder.

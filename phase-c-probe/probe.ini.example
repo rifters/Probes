@@ -1,0 +1,8 @@
+[Probe]
+PollSeconds=5
+MaxCapacity=65536
+MaxTextLength=1024
+
+[WatchStringIds]
+# One or more signed or unsigned 64-bit IDs copied from an Eric live log.
+# 7770092688642197248
