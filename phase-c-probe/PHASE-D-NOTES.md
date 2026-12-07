@@ -19,7 +19,7 @@ docs; calling one would hit the wrong code on this build.
 | A anchors | done (`phase-a-anchor-verdict.md`) |
 | B catalog | route chosen: Kiln `client.json`, 4,386 items |
 | C name reading | **done, confirmed in the game** with probe 0.3.0 |
-| D step 1, pin the count field (read only) | started: two building blocks written and tested, no probe DLL yet |
+| D step 1, pin the count field (read only) | probe `phase-d-invprobe-0.1.0.dll` built and passing against a simulated game; **waiting for the user's log from the real game** |
 | D step 2, id bridge | not started |
 | D step 3, write and confirm | not started; method now specified in `PHASE-D-HANDOFF.md`; must wait for steps 1 and 2 |
 
@@ -99,66 +99,64 @@ Rules from the handoff that change earlier assumptions in this repo:
 
 Stone's catalog id is still to be looked up in `client.json` for step 2.
 
-## What exists for step 1
+## Step 1 probe (built 2026-12-07, not yet run in the game)
 
-Written and passing under Wine, but not yet used by any probe DLL:
+`phase-d-invprobe-0.1.0.dll`, source `src/invprobe.c`, install steps and log
+guide in `INVPROBE.md`. It writes nothing to game data.
 
-- `src/callsite_redirect.c`: redirects `call rel32` sites through a relay
-  allocated near the game code. A call another mod already redirected stays in
-  the chain. Meant for the six ViewInit call sites below.
-- `src/fault_guard.c`: runs a four-argument function so that an access
-  violation fails the call instead of crashing the game. It abandons the
-  faulting call's frames, so it suits short lookups only, one thread at a time.
-  The handoff says guarded reads suffice for steps 1 and 2, so treat this as
-  optional and leave it out unless a step needs it.
-- `src/code_memory.c`: shared non-faulting copy and executable-address check.
+How it works:
 
-Not written. A first draft of an entity-table reader and an inventory layout
-helper was interrupted before it was saved; neither is in the repo.
+1. Hooks the `UiCommandLoop` entry (as name probe 0.3.0 does) for the client.
+2. Redirects the six `call ViewInit` sites and records `*(*iter + 0x30)` as an
+   ECS registry. An already redirected call is chained, not replaced. Site RVAs
+   (diagnostic 0.1.6): `client_cursor` `0x00296e2d`, `render_collection_models`
+   `0x00317af4`, `local_player_ui_render_setup` `0x0038d800`, `setup_actionbar`
+   `0x0038dda7`, `inventory_setup` `0x0040c22e`, `inventory_setup_init`
+   `0x0040c83a`.
+3. On the UI thread, reads the registry's entity table and searches every
+   component of every entity for the Wood Logs id `0x2b0cf1d5`, in slices of at
+   most 25 ms per quarter second.
+4. A hit on a 12-byte slot boundary is taken as the Inventory component only
+   when another component of some entity parses as an InventorySetup whose
+   links lead to it. That also gives the InventorySetup type. No component
+   type number is hard-coded.
+5. From then on, every 5 seconds: each inventory owner that holds Wood Logs is
+   dumped (setup bytes, every page's used slots as raw bytes and as three u32),
+   with the owner's custom name from the string store, and a `[count] RESULT`
+   line when one slot offset holds 7 for Wood Logs and 3 for another stack.
+   An owner is logged again only when its bytes change.
 
-## Proposed design for the step 1 probe (not built, not agreed; predates the handoff)
+Parts of it:
 
-1. Keep the 0.3.0 entry hook for the client pointer.
-2. Learn the ECS registries the way Quick Deposit does: redirect the ViewInit
-   calls made by six client systems and record `*(*iter + 0x30)`. Call-site
-   RVAs from diagnostic 0.1.6, each an `E8 rel32` to ViewInit:
-   `client_cursor` `0x00296e2d`, `render_collection_models` `0x00317af4`,
-   `local_player_ui_render_setup` `0x0038d800`, `setup_actionbar` `0x0038dda7`,
-   `inventory_setup` `0x0040c22e`, `inventory_setup_init` `0x0040c83a`.
-   Quick Deposit redirects these same calls, so expect them to be redirected
-   already when it is loaded; that is what the chaining is for.
-3. On the game's UI thread, inside the entry hook, call GetEntity and
-   GetEntityComponent, with null and capacity checks on what they return.
-   Signatures in Quick Deposit:
-   `uint8_t* GetEntity(void* iter, uint32_t id)` with `iter = {desc, 0}` and
-   `*(desc + 0x30) = registry`;
-   `void** GetEntityComponent(void* out16, void* registry, uint16_t* type, uint32_t id)`,
-   component data is `*result`.
-4. Find the scratch chest, either by its "PC NAME PROBE 2" name or by looking
-   for an Inventory component holding Wood Logs (`0x2b0cf1d5`), then dump the
-   whole page as raw bytes. The 7-and-3 offset falls out of the bytes.
-5. Log raw bytes and candidate offsets; write nothing.
+- `src/callsite_redirect.c`: the `call rel32` redirect through a nearby relay.
+- `src/fault_guard.c`: wraps the calls to GetEntity and GetEntityComponent and
+  the table reads, so a bad pointer fails the lookup instead of crashing. The
+  handoff said guarded reads would do for the read-only steps; the guard was
+  already written and is kept only around these calls.
+- `src/ecs_snapshot.c`: the entity table reader.
+- `src/inventory_layout.c`: link parsing and the 7-and-3 offset search.
+- `src/code_memory.c`: non-faulting copy and executable-address check.
 
-Layout candidates to test, all from Quick Deposit's source for older builds:
+Assumptions it tests live and reports on, all from Quick Deposit's source for
+older builds:
 
-- Entity table: map at `registry + 0x148` (occupancy bits `+0x08`, capacity
-  `+0x10`, entity ids `+0x28`), records at `registry + 0x188`, archetype at
-  `record + 0x18`, whose first 640 bits are the component types. The GetEntity
-  pattern contains `+0x148`, `+0x158` and `+0x188`, and Phase A reports that
-  pattern matched this build exactly; the other two offsets are unconfirmed.
-- InventorySetup: 16 `u32` page entities at `+0`, 16 kind bytes at `+64`
-  (kinds 1 to 5). A one-page chest links to itself.
-- Inventory: 8 slots of `{u32 itemId, u32 count, u32 pide}`, 12 bytes each,
-  count at `+4`. The older chestprobe view was `{id, data}` with the count
-  inside `data`. Step 1 decides between them.
-- ItemState on the item entity named by `pide`: `+0` page entity and slot,
-  `+8` item id, `+0x10` rarity, `+0x11` level.
-- Component type numbers shift when mods add components. Detect them at
-  runtime; Quick Deposit's defaults (Inventory 283, Position 133) are from
-  build 1269579 and must not be hard-coded.
-- Player entities use ids 1 to 0x3ff; player id = `(handle & 0x3f) + 1` with
-  the handle at `client + 0x466b44`; client world at `client + 0x47d4e0`. Both
-  offsets are from the old build and unverified here.
+- Entity table at `registry + 0x150` (occupancy bits), `+0x158` (capacity),
+  `+0x170` (entity ids), `+0x188` (records); archetype at `record + 0x18`, its
+  first 640 bits the component types. The probe compares eight records with
+  what GetEntity returns and skips the registry if none agree.
+- `GetEntityComponent(out16, registry, &type, entity)` returns the component
+  pointer in `*result`; `GetEntity(iter, id)` with `iter = {desc}` and
+  `*(desc + 0x30) = registry`.
+- InventorySetup: 16 `u32` links at `+0`, 16 category bytes at `+0x40`
+  (1 Customization, 2 Equipment, 3 Currency, 4 Generic, 5 Virtual, per EMF).
+
+Verified so far only under Wine, against `tests/invprobe_host_windows_test.c`:
+a simulated registry with decoy components, a chained redirect, a lookup that
+faults, a component at the end of a page, the chest, a player carrying Wood
+Logs, and a change of the chest's contents.
+
+What the user's log has to show for step 1 to pass: a `[count] RESULT` line for
+the owner named "PC NAME PROBE 2". Then stop and report before step 2.
 
 ## Write method and what is still open for step 3
 
@@ -232,10 +230,11 @@ Tests and what they need linked:
 | `direct_hook_windows_test.c` | `direct_hook.c code_memory.c entry_guard.c` + MinHook |
 | `callsite_redirect_windows_test.c` | `callsite_redirect.c code_memory.c` |
 | `fault_guard_windows_test.c` | `fault_guard.c` |
+| `invprobe_host_windows_test.c` | none; run with the inventory probe built `-DPHASE_D_TEST_HOST` (sources in `build-invprobe.cmd`) |
 | `probe_host_windows_test.c` | none; run with a probe built `-DPHASE_C_TEST_HOST`, modes `clean`, `chained`, `unknown` |
-| `entry_guard_test.c`, `client_chain_test.c`, `pattern_scan_test.c` | the matching `src/` file, any host compiler |
+| `entry_guard_test.c`, `client_chain_test.c`, `pattern_scan_test.c`, `ecs_snapshot_test.c`, `inventory_layout_test.c` | the matching `src/` file, any host compiler |
 
-All of these passed on 2026-12-06 with the sources in this commit.
+All of these passed on 2026-12-07 with the sources in this commit.
 
 ## Other files in this folder
 
@@ -254,13 +253,10 @@ All of these passed on 2026-12-06 with the sources in this commit.
 
 ## Next actions
 
-1. Read `PHASE-D-HANDOFF.md`, then the two EMF inventory documents for method
-   only. Their addresses are for build 1269579 and must not be used.
-2. Step 1: write the entity-table reader and slot dump with host tests, build a
-   read-only probe, test it under Wine against a simulated registry, hand it
-   over with install steps.
-3. The user sets up the 7 Wood Logs and 3 Stone chest, runs it, sends the log.
-   Stop and report.
-4. Step 2: look up Stone's id in `client.json`, compare live ids with the
+1. The user sets up the chest (7 Wood Logs, 3 Stone), runs
+   `phase-d-invprobe-0.1.0.dll` per `INVPROBE.md`, and sends the log.
+2. Read the log, report step 1's result, and stop for the go-ahead.
+3. Step 2: look up Stone's id in `client.json`, compare live ids with the
    catalog and with ItemInfoLookup. Stop and report.
-5. Before step 3: pin the server program to hook and settle the tx constructor.
+4. Before step 3: read the EMF documents for method only (see above), pin the
+   server program to hook, and settle the tx constructor.

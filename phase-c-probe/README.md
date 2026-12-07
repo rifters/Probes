@@ -19,7 +19,8 @@ unhooked at the time, so chaining onto another mod's entry hook has only been
 tested under Wine. The probe lists strings in the store; it does not yet tie a
 string to a particular chest.
 
-**Work in progress:** Phase D (inventory read, then write) has started.
+**Work in progress:** Phase D (inventory read, then write) has started. The
+step 1 read-only probe is `phase-d-invprobe-0.1.0.dll`; see `INVPROBE.md`.
 `PHASE-D-HANDOFF.md` is the current specification, including the write method;
 `PHASE-D-NOTES.md` records where the work stands and what is next.
 
@@ -100,10 +101,14 @@ No ECS write or catalog operation is included in this project.
 - `src/diagnostic.c`, `src/pattern_scan.c` — separate read-only diagnostic.
 - `src/nameprobe.c` — the name probe: hook detour, store reader, log.
 - `src/code_memory.c` — non-faulting memory copy and executable-address check.
-- `src/callsite_redirect.c` — Phase D building block, not yet used by a probe:
+- `src/invprobe.c`, `build-invprobe.cmd`, `INVPROBE.md` — the Phase D step 1
+  read-only inventory probe.
+- `src/ecs_snapshot.c`, `src/inventory_layout.c` — entity table reader and
+  inventory link and slot helpers, with host tests.
+- `src/callsite_redirect.c` — used by the inventory probe:
   redirects `call rel32` sites through a nearby relay and keeps a call another
   mod already redirected in the chain.
-- `src/fault_guard.c` — Phase D building block, not yet used by a probe: runs a
+- `src/fault_guard.c` — used by the inventory probe: runs a
   game function so that a fault fails the call instead of crashing.
 - `src/direct_hook.c` — installs the `UiCommandLoop` entry hook through MinHook
   and keeps a recognized existing hook in the chain.
@@ -125,6 +130,8 @@ and `tests/pattern_scan_test.c`, each with the matching file in `src/`.
 
 Windows or Wine, linked with the pinned MinHook sources:
 
+- `tests/invprobe_host_windows_test.c` runs the inventory probe built with
+  `-DPHASE_D_TEST_HOST` against a simulated registry, chest and player.
 - `tests/callsite_redirect_windows_test.c` redirects generated calls: plain,
   already redirected by another hook, not a call, and leading into data.
 - `tests/fault_guard_windows_test.c` runs calls that fault at several depths
