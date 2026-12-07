@@ -1,0 +1,1215 @@
+Phase D inventory probe 0.1.0 (step 1, read only)
+Finds inventories holding Wood Logs and logs their slot bytes; writes nothing to game data.
+[game] timestamp=1796228141 image_size=44544000
+[fn] GetEntityComponent RVA=0x009b9520 starts with the expected bytes
+[fn] GetEntity RVA=0x009b8fc0 starts with the expected bytes
+[viewinit] client_cursor: redirected
+[viewinit] render_collection_models: redirected
+[viewinit] local_player_ui_render_setup: redirected
+[viewinit] setup_actionbar: redirected
+[viewinit] inventory_setup: redirected
+[viewinit] inventory_setup_init: redirected
+[viewinit] 6 of 6 calls redirected
+[entry] state=original prologue; bytes=40 55 53 56 57 41 54 41 55 41 56 41 57 48 8D 6C
+[hook] installed at UiCommandLoop entry
+[wait] hook is installed but UiCommandLoop has not been called yet
+[wait] hook is installed but UiCommandLoop has not been called yet
+[live] callbacks=0 (+0) viewinit calls=0 registries=0 scans=0 inventory type=-1 faults recovered=0
+[wait] hook is installed but UiCommandLoop has not been called yet
+[live] callbacks=0 (+0) viewinit calls=0 registries=0 scans=0 inventory type=-1 faults recovered=0
+[callback] first UiCommandLoop call seen
+[wait] UI+0x1b8 client pointer is null
+[chain] app=0x10029e04730 ui(app+0x358e0)=0x1002305d9c0 client(ui+0x1b8)=0x0
+[live] callbacks=79 (+79) viewinit calls=0 registries=0 scans=0 inventory type=-1 faults recovered=0
+[wait] UI+0x1b8 client pointer is null
+[chain] app=0x10029e04730 ui(app+0x358e0)=0x1002305d9c0 client(ui+0x1b8)=0x0
+[live] callbacks=680 (+601) viewinit calls=0 registries=0 scans=0 inventory type=-1 faults recovered=0
+[wait] UI+0x1b8 client pointer is null
+[chain] app=0x10029e04730 ui(app+0x358e0)=0x1002305d9c0 client(ui+0x1b8)=0x0
+[live] callbacks=1276 (+596) viewinit calls=0 registries=0 scans=0 inventory type=-1 faults recovered=0
+[wait] UI+0x1b8 client pointer is null
+[chain] app=0x10029e04730 ui(app+0x358e0)=0x1002305d9c0 client(ui+0x1b8)=0x0
+[live] callbacks=1875 (+599) viewinit calls=0 registries=0 scans=0 inventory type=-1 faults recovered=0
+[wait] UI+0x1b8 client pointer is null
+[chain] app=0x10029e04730 ui(app+0x358e0)=0x1002305d9c0 client(ui+0x1b8)=0x0
+[live] callbacks=2466 (+591) viewinit calls=0 registries=0 scans=0 inventory type=-1 faults recovered=0
+[wait] UI+0x1b8 client pointer is null
+[chain] app=0x10029e04730 ui(app+0x358e0)=0x1002305d9c0 client(ui+0x1b8)=0x0
+[live] callbacks=3053 (+587) viewinit calls=0 registries=0 scans=0 inventory type=-1 faults recovered=0
+[wait] UI+0x1b8 client pointer is null
+[chain] app=0x10029e04730 ui(app+0x358e0)=0x1002305d9c0 client(ui+0x1b8)=0x0
+[live] callbacks=3650 (+597) viewinit calls=0 registries=0 scans=0 inventory type=-1 faults recovered=0
+[wait] UI+0x1b8 client pointer is null
+[chain] app=0x10029e04730 ui(app+0x358e0)=0x1002305d9c0 client(ui+0x1b8)=0x0
+[live] callbacks=4250 (+600) viewinit calls=0 registries=0 scans=0 inventory type=-1 faults recovered=0
+[wait] UI+0x1b8 client pointer is null
+[chain] app=0x10029e04730 ui(app+0x358e0)=0x1002305d9c0 client(ui+0x1b8)=0x0
+[live] callbacks=4822 (+572) viewinit calls=0 registries=0 scans=0 inventory type=-1 faults recovered=0
+[wait] UI+0x1b8 client pointer is null
+[chain] app=0x10029e04730 ui(app+0x358e0)=0x1002305d9c0 client(ui+0x1b8)=0x0
+[live] callbacks=5417 (+595) viewinit calls=0 registries=0 scans=0 inventory type=-1 faults recovered=0
+[wait] UI+0x1b8 client pointer is null
+[chain] app=0x10029e04730 ui(app+0x358e0)=0x1002305d9c0 client(ui+0x1b8)=0x0
+[live] callbacks=5993 (+576) viewinit calls=0 registries=0 scans=0 inventory type=-1 faults recovered=0
+[wait] UI+0x1b8 client pointer is null
+[chain] app=0x10029e04730 ui(app+0x358e0)=0x1002305d9c0 client(ui+0x1b8)=0x0
+[live] callbacks=6564 (+571) viewinit calls=0 registries=0 scans=0 inventory type=-1 faults recovered=0
+[wait] UI+0x1b8 client pointer is null
+[chain] app=0x10029e04730 ui(app+0x358e0)=0x1002305d9c0 client(ui+0x1b8)=0x0
+[live] callbacks=7162 (+598) viewinit calls=0 registries=0 scans=0 inventory type=-1 faults recovered=0
+[client] ready app=0x10029e04730 ui(app+0x358e0)=0x1002305d9c0 client(ui+0x1b8)=0x3002f80ffa0
+[wait] in the world, but no ECS registry seen through ViewInit yet
+[registry] 1 seen through ViewInit: 0x3006c095ec0
+[scan] searched registry=0x3006c095ec0 entities=3611 (players=0, unreadable=0) archetypes=132 GetEntity check=8/8 lookups=42284 components=42284 faulted=0
+[scan] search pass 1 done: no inventory in any known registry holds the Wood Logs id 0x2b0cf1d5; stand next to the chest that has Wood Logs in it
+[live] callbacks=7737 (+575) viewinit calls=211 registries=1 scans=2 inventory type=-1 faults recovered=0
+[registry] 2 seen through ViewInit: 0x3006c095ec0 0x3003d707940
+[live] callbacks=8338 (+601) viewinit calls=1312 registries=2 scans=2 inventory type=-1 faults recovered=0
+[scan] searched registry=0x3006c095ec0 entities=23288 (players=1, unreadable=0) archetypes=307 GetEntity check=8/8 lookups=431512 components=393721 faulted=0
+[hit] registry=0x3006c095ec0 entity=6614 component type=485 data=0x3006ee26668: Wood Logs id at +0x48 (start of a 12-byte slot)
+[hit]   first 96 bytes: DF 94 2F 59 00 00 01 00 5B 7B E6 07 00 00 01 00 2F 3C A4 25 00 00 01 00 5B 7B E6 07 00 00 02 00 14 B2 FE 18 00 00 01 00 5B 7B E6 07 00 00 01 00 28 6A 35 6B 00 00 01 00 5B 7B E6 07 00 00 01 00 1C BB FB 58 00 03 01 00 D5 F1 0C 2B 00 00 01 00 68 7B A9 C5 00 00 01 00 B1 7B F5 F4 00 00 01 00
+[hit] registry=0x3006c095ec0 entity=2413036874 component type=431 data=0x3006e985520: Wood Logs id at +0x38 (not on a 12-byte slot boundary)
+[hit]   first 96 bytes: 9D 5C 5A C1 56 49 FF 49 9D 72 9F 52 22 29 CF 1C DE 19 00 00 00 00 00 00 68 7B A9 C5 00 00 01 00 9D 5C 5A C1 56 49 FF 49 9D 72 9F 52 22 29 CF 1C DD 19 00 00 00 00 00 00 D5 F1 0C 2B 00 00 01 00 9D 5C 5A C1 56 49 FF 49 9D 72 9F 52 22 29 CF 1C DC 19 00 00 00 00 00 00 1C BB FB 58 00 03 01 00
+[hit] registry=0x3006c095ec0 entity=2371093797 component type=431 data=0x3006e985480: Wood Logs id at +0x38 (not on a 12-byte slot boundary)
+[hit]   first 96 bytes: 9D 5C 5A C1 56 49 FF 49 9D 72 9F 52 22 29 CF 1C D7 19 00 00 00 00 00 00 5B 7B E6 07 00 00 02 00 9D 5C 5A C1 56 49 FF 49 9D 72 9F 52 22 29 CF 1C C0 19 00 00 00 00 00 00 D5 F1 0C 2B 00 00 01 00 9D 5C 5A C1 56 49 FF 49 9D 72 9F 52 22 29 CF 1C D5 19 00 00 00 00 00 00 5B 7B E6 07 00 00 01 00
+[hit] registry=0x3006c095ec0 entity=2371093796 component type=431 data=0x3006e985460: Wood Logs id at +0x58 (not on a 12-byte slot boundary)
+[hit]   first 96 bytes: 9D 5C 5A C1 56 49 FF 49 9D 72 9F 52 22 29 CF 1C D8 19 00 00 00 00 00 00 14 B2 FE 18 00 00 01 00 9D 5C 5A C1 56 49 FF 49 9D 72 9F 52 22 29 CF 1C D7 19 00 00 00 00 00 00 5B 7B E6 07 00 00 02 00 9D 5C 5A C1 56 49 FF 49 9D 72 9F 52 22 29 CF 1C C0 19 00 00 00 00 00 00 D5 F1 0C 2B 00 00 01 00
+[hit] registry=0x3006c095ec0 entity=2413036881 component type=431 data=0x3006e985540: Wood Logs id at +0x18 (start of a 12-byte slot)
+[hit]   first 96 bytes: 9D 5C 5A C1 56 49 FF 49 9D 72 9F 52 22 29 CF 1C DD 19 00 00 00 00 00 00 D5 F1 0C 2B 00 00 01 00 9D 5C 5A C1 56 49 FF 49 9D 72 9F 52 22 29 CF 1C DC 19 00 00 00 00 00 00 1C BB FB 58 00 03 01 00 9D 5C 5A C1 56 49 FF 49 9D 72 9F 52 22 29 CF 1C C6 19 00 00 00 00 00 00 02 50 8B 83 00 01 01 00
+[hit] registry=0x3006c095ec0 entity=5526 component type=485 data=0x3006ee26448: Wood Logs id at +0x20 (not on a 12-byte slot boundary)
+[hit]   first 96 bytes: 69 50 17 88 00 00 03 00 68 7B A9 C5 00 00 01 00 69 50 17 88 00 00 04 00 69 50 17 88 00 00 03 00 D5 F1 0C 2B 00 00 01 00 69 50 17 88 00 00 03 00 A4 64 4C 33 00 00 01 00 5B 7B E6 07 00 00 02 00 2F 3C A4 25 00 00 01 00 03 54 BB 4E 00 00 01 00 32 76 9F 7C 00 01 01 00 A7 39 AA 3A 00 00 01 00
+[hit] registry=0x3006c095ec0 entity=5514 component type=485 data=0x3006ee26438: Wood Logs id at +0x30 (start of a 12-byte slot)
+[hit]   first 96 bytes: A2 F6 9F FE 00 00 01 00 A7 39 AA 3A 00 00 01 00 69 50 17 88 00 00 03 00 68 7B A9 C5 00 00 01 00 69 50 17 88 00 00 04 00 69 50 17 88 00 00 03 00 D5 F1 0C 2B 00 00 01 00 69 50 17 88 00 00 03 00 A4 64 4C 33 00 00 01 00 5B 7B E6 07 00 00 02 00 2F 3C A4 25 00 00 01 00 03 54 BB 4E 00 00 01 00
+[hit] registry=0x3006c095ec0 entity=5482 component type=485 data=0x3006ee26430: Wood Logs id at +0x38 (not on a 12-byte slot boundary)
+[hit]   first 96 bytes: 28 6A 35 6B 00 00 01 00 A2 F6 9F FE 00 00 01 00 A7 39 AA 3A 00 00 01 00 69 50 17 88 00 00 03 00 68 7B A9 C5 00 00 01 00 69 50 17 88 00 00 04 00 69 50 17 88 00 00 03 00 D5 F1 0C 2B 00 00 01 00 69 50 17 88 00 00 03 00 A4 64 4C 33 00 00 01 00 5B 7B E6 07 00 00 02 00 2F 3C A4 25 00 00 01 00
+[hit] registry=0x3006c095ec0 entity=6621 component type=485 data=0x3006ee266b0: Wood Logs id at +0x00 (start of a 12-byte slot)
+[hit]   first 96 bytes: D5 F1 0C 2B 00 00 01 00 68 7B A9 C5 00 00 01 00 B1 7B F5 F4 00 00 01 00 14 B2 FE 18 00 00 01 00 69 50 17 88 00 00 02 00 69 50 17 88 00 00 04 00 69 50 17 88 00 00 03 00 D5 F1 0C 2B 00 00 01 00 69 50 17 88 00 00 03 00 32 76 9F 7C 00 01 01 00 69 50 17 88 00 00 04 00 69 50 17 88 00 00 03 00
+[hit] registry=0x3006c095ec0 entity=6649 component type=276 data=0x3007fd252c0: Wood Logs id at +0x30 (start of a 12-byte slot)
+[hit]   first 96 bytes: C5 6E D0 23 09 00 00 00 00 00 00 00 1C BB FB 58 07 00 00 00 00 00 00 00 32 55 F4 B0 05 00 00 00 00 00 00 00 2F 3C A4 25 77 42 00 00 00 00 00 00 D5 F1 0C 2B D1 31 00 00 00 00 00 00 A4 64 4C 33 89 03 00 00 00 00 00 00 A7 39 AA 3A 2A 00 00 00 00 00 00 00 03 54 BB 4E A0 02 00 00 00 00 00 00
+[hit] registry=0x3006c095ec0 entity=5170 component type=485 data=0x3006ee26420: Wood Logs id at +0x48 (start of a 12-byte slot)
+[hit]   first 96 bytes: 85 44 F6 04 00 00 01 00 5B 7B E6 07 00 00 01 00 28 6A 35 6B 00 00 01 00 A2 F6 9F FE 00 00 01 00 A7 39 AA 3A 00 00 01 00 69 50 17 88 00 00 03 00 68 7B A9 C5 00 00 01 00 69 50 17 88 00 00 04 00 69 50 17 88 00 00 03 00 D5 F1 0C 2B 00 00 01 00 69 50 17 88 00 00 03 00 A4 64 4C 33 00 00 01 00
+[hit] registry=0x3006c095ec0 entity=2413036933 component type=431 data=0x3006e9855e0: Wood Logs id at +0x38 (not on a 12-byte slot boundary)
+[hit]   first 96 bytes: 9D 5C 5A C1 56 49 FF 49 9D 72 9F 52 22 29 CF 1C E5 19 00 00 00 00 00 00 32 76 9F 7C 00 01 01 00 9D 5C 5A C1 56 49 FF 49 9D 72 9F 52 22 29 CF 1C E3 19 00 00 00 00 00 00 D5 F1 0C 2B 00 00 01 00 9D 5C 5A C1 56 49 FF 49 9D 72 9F 52 22 29 CF 1C DA 19 00 00 00 00 00 00 28 6A 35 6B 00 00 01 00
+[hit] registry=0x3006c095ec0 entity=6124 component type=485 data=0x3007fd8cc80: Wood Logs id at +0x28 (not on a 12-byte slot boundary)
+[hit]   first 96 bytes: 14 B2 FE 18 00 00 01 00 5B 7B E6 07 00 00 02 00 28 6A 35 6B 00 00 01 00 64 2F 87 A3 00 00 01 00 5B 7B E6 07 00 00 02 00 D5 F1 0C 2B 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+[hit] registry=0x3006c095ec0 entity=5268 component type=485 data=0x3006ee26428: Wood Logs id at +0x40 (not on a 12-byte slot boundary)
+[hit]   first 96 bytes: 5B 7B E6 07 00 00 01 00 28 6A 35 6B 00 00 01 00 A2 F6 9F FE 00 00 01 00 A7 39 AA 3A 00 00 01 00 69 50 17 88 00 00 03 00 68 7B A9 C5 00 00 01 00 69 50 17 88 00 00 04 00 69 50 17 88 00 00 03 00 D5 F1 0C 2B 00 00 01 00 69 50 17 88 00 00 03 00 A4 64 4C 33 00 00 01 00 5B 7B E6 07 00 00 02 00
+[hit] registry=0x3006c095ec0 entity=5166 component type=485 data=0x3007fd8cca8: Wood Logs id at +0x00 (start of a 12-byte slot)
+[hit]   first 96 bytes: D5 F1 0C 2B 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+[hit] registry=0x3006c095ec0 entity=2371093808 component type=431 data=0x3006e9854a0: Wood Logs id at +0x18 (start of a 12-byte slot)
+[hit]   first 96 bytes: 9D 5C 5A C1 56 49 FF 49 9D 72 9F 52 22 29 CF 1C C0 19 00 00 00 00 00 00 D5 F1 0C 2B 00 00 01 00 9D 5C 5A C1 56 49 FF 49 9D 72 9F 52 22 29 CF 1C D5 19 00 00 00 00 00 00 5B 7B E6 07 00 00 01 00 9D 5C 5A C1 56 49 FF 49 9D 72 9F 52 22 29 CF 1C CF 19 00 00 00 00 00 00 DF 94 2F 59 00 00 01 00
+[hit] registry=0x3006c095ec0 entity=5591 component type=485 data=0x3006ee26450: Wood Logs id at +0x18 (start of a 12-byte slot)
+[hit]   first 96 bytes: 68 7B A9 C5 00 00 01 00 69 50 17 88 00 00 04 00 69 50 17 88 00 00 03 00 D5 F1 0C 2B 00 00 01 00 69 50 17 88 00 00 03 00 A4 64 4C 33 00 00 01 00 5B 7B E6 07 00 00 02 00 2F 3C A4 25 00 00 01 00 03 54 BB 4E 00 00 01 00 32 76 9F 7C 00 01 01 00 A7 39 AA 3A 00 00 01 00 69 50 17 88 00 00 04 00
+[hit] more components that are not inventories hold the id; no longer listed
+[inventory] component type 276 is the Inventory and type 279 the InventorySetup, in registry 0x3006c095ec0 (took 35477 us this frame)
+[owner] entity=6649 InventorySetup component type=279 links (entity:category): 6649:cat4 6663:cat4 6664:cat4 6665:cat4
+[owner]   setup bytes: F9 19 00 00 07 1A 00 00 08 1A 00 00 09 1A 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 04 04 04 00 00 00 00 00 00 00 00 00 00 00 00 00 20 20 01
+[page] owner=6649 page entity=6649 category=4
+[slot]   0 at +0x00: C5 6E D0 23 09 00 00 00 00 00 00 00   u32: 0x23d06ec5 9 0
+[slot]   1 at +0x0c: 1C BB FB 58 07 00 00 00 00 00 00 00   u32: 0x58fbbb1c 7 0
+[slot]   2 at +0x18: 32 55 F4 B0 05 00 00 00 00 00 00 00   u32: 0xb0f45532 5 0
+[slot]   3 at +0x24: 2F 3C A4 25 77 42 00 00 00 00 00 00   u32: 0x25a43c2f 17015 0
+[slot]   4 at +0x30: D5 F1 0C 2B D1 31 00 00 00 00 00 00   u32: 0x2b0cf1d5 12753 0   <- Wood Logs id
+[slot]   5 at +0x3c: A4 64 4C 33 89 03 00 00 00 00 00 00   u32: 0x334c64a4 905 0
+[slot]   6 at +0x48: A7 39 AA 3A 2A 00 00 00 00 00 00 00   u32: 0x3aaa39a7 42 0
+[slot]   7 at +0x54: 03 54 BB 4E A0 02 00 00 00 00 00 00   u32: 0x4ebb5403 672 0
+[page] owner=6649 page entity=6663 category=4
+[slot]   0 at +0x00: DF 94 2F 59 7A 00 00 00 00 00 00 00   u32: 0x592f94df 122 0
+[slot]   1 at +0x0c: 90 F6 DE 5C 28 3E 00 00 00 00 00 00   u32: 0x5cdef690 15912 0
+[slot]   2 at +0x18: 28 6A 35 6B 1D 0A 00 00 00 00 00 00   u32: 0x6b356a28 2589 0
+[slot]   3 at +0x24: A2 F6 9F FE 04 00 00 00 00 00 00 00   u32: 0xfe9ff6a2 4 0
+[slot]   4 at +0x30: 32 76 9F 7C 01 00 00 00 00 00 00 00   u32: 0x7c9f7632 1 0
+[slot]   5 at +0x3c: 74 61 94 98 16 00 00 00 00 00 00 00   u32: 0x98946174 22 0
+[slot]   6 at +0x48: E1 B3 5A 99 1A 00 00 00 00 00 00 00   u32: 0x995ab3e1 26 0
+[slot]   7 at +0x54: 64 2F 87 A3 4C 00 00 00 00 00 00 00   u32: 0xa3872f64 76 0
+[page] owner=6649 page entity=6664 category=4
+[slot]   0 at +0x00: 68 7B A9 C5 5E 01 00 00 00 00 00 00   u32: 0xc5a97b68 350 0
+[slot]   1 at +0x0c: 9B EE 89 0D 07 00 00 00 00 00 00 00   u32: 0x0d89ee9b 7 0
+[slot]   2 at +0x18: AB C2 82 56 17 00 00 00 00 00 00 00   u32: 0x5682c2ab 23 0
+[slot]   3 at +0x24: A5 24 7E 3C 5C 01 00 00 00 00 00 00   u32: 0x3c7e24a5 348 0
+[slot]   4 at +0x30: B1 7B F5 F4 86 07 00 00 00 00 00 00   u32: 0xf4f57bb1 1926 0
+[slot]   5 at +0x3c: FB 0C E2 81 65 00 00 00 00 00 00 00   u32: 0x81e20cfb 101 0
+[slot]   6 at +0x48: 5B 7B E6 07 87 00 00 00 00 00 00 00   u32: 0x07e67b5b 135 0
+[slot]   7 at +0x54: 08 77 66 27 05 00 00 00 00 00 00 00   u32: 0x27667708 5 0
+[page] owner=6649 page entity=6665 category=4
+[slot]   0 at +0x00: 14 B2 FE 18 22 00 00 00 00 00 00 00   u32: 0x18feb214 34 0
+[slot]   1 at +0x0c: 02 50 8B 83 01 00 00 00 00 00 00 00   u32: 0x838b5002 1 0
+[slot]   2 at +0x18: 68 13 0C 91 07 00 00 00 00 00 00 00   u32: 0x910c1368 7 0
+[slot]   3 at +0x24: B8 29 93 5B 05 00 00 00 00 00 00 00   u32: 0x5b9329b8 5 0
+[slot]   4 at +0x30: D4 4C C5 54 80 00 00 00 00 00 00 00   u32: 0x54c54cd4 128 0
+[slot]   5 at +0x3c: 7A 6F D4 CC 05 00 00 00 00 00 00 00   u32: 0xccd46f7a 5 0
+[slot]   6 at +0x48: 33 F4 3E 5D 10 00 00 00 00 00 00 00   u32: 0x5d3ef433 16 0
+[slot]   7 at +0x54: 85 44 F6 04 06 00 00 00 00 00 00 00   u32: 0x04f64485 6 0
+[count] owner=6649: 1 Wood Logs slot(s), but no slot offset holds 7 there and 3 in another of its 32 used slots
+[owner] entity=1 (player) InventorySetup component type=279 links (entity:category): 1:cat2 6650:cat2 6658:cat4 6659:cat4 6660:cat4 6661:cat4 6662:cat4 6649:cat5 6666:cat3
+[owner]   setup bytes: 01 00 00 00 FA 19 00 00 02 1A 00 00 03 1A 00 00 04 1A 00 00 05 1A 00 00 06 1A 00 00 F9 19 00 00 0A 1A 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 02 04 04 04 04 04 05 03 00 00 00 00 00 00 00 01 28 28 01
+[page] owner=1 page entity=1 category=2
+[slot]   0 at +0x00: 6A 62 B9 19 01 00 00 00 ED 19 00 00   u32: 0x19b9626a 1 6637
+[slot]   1 at +0x0c: C7 74 43 E4 01 00 00 00 EE 19 00 00   u32: 0xe44374c7 1 6638
+[slot]   2 at +0x18: 8E 57 75 FE 01 00 00 00 EF 19 00 00   u32: 0xfe75578e 1 6639
+[slot]   3 at +0x24: 1D 3E 4F A5 01 00 00 00 F0 19 00 00   u32: 0xa54f3e1d 1 6640
+[slot]   4 at +0x30: 0E 76 62 7B 01 00 00 00 F1 19 00 00   u32: 0x7b62760e 1 6641
+[slot]   5 at +0x3c: AE 42 B5 0E 01 00 00 00 F2 19 00 00   u32: 0x0eb542ae 1 6642
+[slot]   6 at +0x48: BC A8 92 F8 01 00 00 00 F3 19 00 00   u32: 0xf892a8bc 1 6643
+[slot]   7 at +0x54: 2D FC EF FF 01 00 00 00 F4 19 00 00   u32: 0xffeffc2d 1 6644
+[page] owner=1 page entity=6650 category=2
+[slot]   0 at +0x00: 66 BF C3 E7 01 00 00 00 F5 19 00 00   u32: 0xe7c3bf66 1 6645
+[slot]   1 at +0x0c: 16 2E 12 52 01 00 00 00 F6 19 00 00   u32: 0x52122e16 1 6646
+[slot]   2 at +0x18: 88 60 9A 49 01 00 00 00 F7 19 00 00   u32: 0x499a6088 1 6647
+[slot]   3 at +0x24: 2E 1D F6 6C 01 00 00 00 F8 19 00 00   u32: 0x6cf61d2e 1 6648
+[slot]   4 at +0x30: D4 A1 A6 6A 01 00 00 00 00 00 00 00   u32: 0x6aa6a1d4 1 0
+[slot]   5 at +0x3c: 01 A9 4B 53 01 00 00 00 00 00 00 00   u32: 0x534ba901 1 0
+[slot]   6 at +0x48: 53 48 62 3B 01 00 00 00 F9 19 00 00   u32: 0x3b624853 1 6649
+[slot]   1 of 8 slots are all zero
+[page] owner=1 page entity=6658 category=4
+[slot]   0 at +0x00: B8 94 B9 AC 4E 00 00 00 00 00 00 00   u32: 0xacb994b8 78 0
+[slot]   1 at +0x0c: DC 92 A7 41 24 22 00 00 00 00 00 00   u32: 0x41a792dc 8740 0
+[slot]   2 at +0x18: 1A 41 D6 01 0E 00 00 00 00 00 00 00   u32: 0x01d6411a 14 0
+[slot]   3 at +0x24: 4B 9C 7F 0B 14 00 00 00 00 00 00 00   u32: 0x0b7f9c4b 20 0
+[slot]   4 at +0x30: FB 57 BB 0B 09 21 00 00 00 00 00 00   u32: 0x0bbb57fb 8457 0
+[slot]   5 at +0x3c: A0 8B 66 25 A0 01 00 00 00 00 00 00   u32: 0x25668ba0 416 0
+[slot]   6 at +0x48: FA 50 23 46 B0 66 00 00 00 00 00 00   u32: 0x462350fa 26288 0
+[slot]   7 at +0x54: C3 D0 1B 4E 01 00 00 00 00 00 00 00   u32: 0x4e1bd0c3 1 0
+[page] owner=1 page entity=6659 category=4
+[slot]   0 at +0x00: BF 7D 18 5B 90 01 00 00 00 00 00 00   u32: 0x5b187dbf 400 0
+[slot]   1 at +0x0c: 92 EB F3 77 E8 9F 00 00 00 00 00 00   u32: 0x77f3eb92 40936 0
+[slot]   2 at +0x18: 2D 59 AE 81 08 00 00 00 00 00 00 00   u32: 0x81ae592d 8 0
+[slot]   3 at +0x24: 5B 52 E4 8D 01 00 00 00 00 00 00 00   u32: 0x8de4525b 1 0
+[slot]   4 at +0x30: CC 46 E5 99 39 00 00 00 00 00 00 00   u32: 0x99e546cc 57 0
+[slot]   5 at +0x3c: F7 5D 3A 9A A8 01 00 00 00 00 00 00   u32: 0x9a3a5df7 424 0
+[slot]   6 at +0x48: 51 6C 2B AB 75 00 00 00 00 00 00 00   u32: 0xab2b6c51 117 0
+[slot]   7 at +0x54: F6 6B 50 BA 01 00 00 00 00 00 00 00   u32: 0xba506bf6 1 0
+[page] owner=1 page entity=6660 category=4
+[slot]   0 at +0x00: 5B AE F8 11 01 00 00 00 FB 19 00 00   u32: 0x11f8ae5b 1 6651
+[slot]   1 at +0x0c: B9 29 37 9F 01 00 00 00 FC 19 00 00   u32: 0x9f3729b9 1 6652
+[slot]   2 at +0x18: 6A 88 EF 75 01 00 00 00 FD 19 00 00   u32: 0x75ef886a 1 6653
+[slot]   3 at +0x24: 9F 76 BB 81 01 00 00 00 FE 19 00 00   u32: 0x81bb769f 1 6654
+[slot]   4 at +0x30: E6 B0 5D 19 01 00 00 00 00 00 00 00   u32: 0x195db0e6 1 0
+[slot]   5 at +0x3c: 0C 5C E8 95 01 00 00 00 FF 19 00 00   u32: 0x95e85c0c 1 6655
+[slot]   6 at +0x48: 35 93 63 E6 01 00 00 00 00 1A 00 00   u32: 0xe6639335 1 6656
+[slot]   7 at +0x54: 93 66 A1 31 94 10 00 00 00 00 00 00   u32: 0x31a16693 4244 0
+[page] owner=1 page entity=6661 category=4
+[slot]   0 at +0x00: A4 D7 89 E5 01 00 00 00 01 1A 00 00   u32: 0xe589d7a4 1 6657
+[slot]   1 at +0x0c: 04 FD A8 38 01 00 00 00 00 00 00 00   u32: 0x38a8fd04 1 0
+[slot]   2 at +0x18: 0C 28 0C 65 07 00 00 00 00 00 00 00   u32: 0x650c280c 7 0
+[slot]   3 at +0x24: 0D 79 F8 DC 0E 00 00 00 00 00 00 00   u32: 0xdcf8790d 14 0
+[slot]   4 at +0x30: F1 E9 A0 FA 0E 00 00 00 00 00 00 00   u32: 0xfaa0e9f1 14 0
+[slot]   5 at +0x3c: D4 BD 20 95 0A 00 00 00 00 00 00 00   u32: 0x9520bdd4 10 0
+[slot]   6 at +0x48: 90 F6 DE 5C E8 FB 00 00 00 00 00 00   u32: 0x5cdef690 64488 0
+[slot]   7 at +0x54: FE EA 99 9B 34 00 00 00 00 00 00 00   u32: 0x9b99eafe 52 0
+[page] owner=1 page entity=6662 category=4
+[slot]   0 at +0x00: 04 E6 F2 C6 C9 69 00 00 00 00 00 00   u32: 0xc6f2e604 27081 0
+[slot]   1 at +0x0c: 2A 9D 82 C9 FF FF 00 00 00 00 00 00   u32: 0xc9829d2a 65535 0
+[slot]   2 at +0x18: 2A 9D 82 C9 FF FF 00 00 00 00 00 00   u32: 0xc9829d2a 65535 0
+[slot]   3 at +0x24: 2A 9D 82 C9 8C F7 00 00 00 00 00 00   u32: 0xc9829d2a 63372 0
+[slot]   4 at +0x30: 4E 1E 45 CE 02 00 00 00 00 00 00 00   u32: 0xce451e4e 2 0
+[slot]   5 at +0x3c: E6 20 CB D0 CB 04 00 00 00 00 00 00   u32: 0xd0cb20e6 1227 0
+[slot]   6 at +0x48: 68 9B CE 77 01 00 00 00 00 00 00 00   u32: 0x77ce9b68 1 0
+[slot]   7 at +0x54: 56 AE AB A9 01 00 00 00 00 00 00 00   u32: 0xa9abae56 1 0
+[page] owner=1 page entity=6649 category=5
+[slot]   0 at +0x00: C5 6E D0 23 09 00 00 00 00 00 00 00   u32: 0x23d06ec5 9 0
+[slot]   1 at +0x0c: 1C BB FB 58 07 00 00 00 00 00 00 00   u32: 0x58fbbb1c 7 0
+[slot]   2 at +0x18: 32 55 F4 B0 05 00 00 00 00 00 00 00   u32: 0xb0f45532 5 0
+[slot]   3 at +0x24: 2F 3C A4 25 77 42 00 00 00 00 00 00   u32: 0x25a43c2f 17015 0
+[slot]   4 at +0x30: D5 F1 0C 2B D1 31 00 00 00 00 00 00   u32: 0x2b0cf1d5 12753 0   <- Wood Logs id
+[slot]   5 at +0x3c: A4 64 4C 33 89 03 00 00 00 00 00 00   u32: 0x334c64a4 905 0
+[slot]   6 at +0x48: A7 39 AA 3A 2A 00 00 00 00 00 00 00   u32: 0x3aaa39a7 42 0
+[slot]   7 at +0x54: 03 54 BB 4E A0 02 00 00 00 00 00 00   u32: 0x4ebb5403 672 0
+[page] owner=1 page entity=6666 category=3: all 8 slots zero
+[count] owner=1: 1 Wood Logs slot(s), but no slot offset holds 7 there and 3 in another of its 63 used slots
+[name] owner=1 component type=129 string id=9828245967645426371 text=Philotes
+[name] owner=6649: none of its 3 component values is a custom string id (no custom name, or not in the store)
+[owner] entity=1 (player) InventorySetup component type=279 links (entity:category): 1:cat2 6650:cat2 6658:cat4 6659:cat4 6660:cat4 6661:cat4 6662:cat4 6649:cat5 6666:cat3
+[owner]   setup bytes: 01 00 00 00 FA 19 00 00 02 1A 00 00 03 1A 00 00 04 1A 00 00 05 1A 00 00 06 1A 00 00 F9 19 00 00 0A 1A 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 02 04 04 04 04 04 05 03 00 00 00 00 00 00 00 01 28 28 01
+[page] owner=1 page entity=1 category=2
+[slot]   0 at +0x00: 6A 62 B9 19 01 00 00 00 ED 19 00 00   u32: 0x19b9626a 1 6637
+[slot]   1 at +0x0c: C7 74 43 E4 01 00 00 00 EE 19 00 00   u32: 0xe44374c7 1 6638
+[slot]   2 at +0x18: 8E 57 75 FE 01 00 00 00 EF 19 00 00   u32: 0xfe75578e 1 6639
+[slot]   3 at +0x24: 1D 3E 4F A5 01 00 00 00 F0 19 00 00   u32: 0xa54f3e1d 1 6640
+[slot]   4 at +0x30: 0E 76 62 7B 01 00 00 00 F1 19 00 00   u32: 0x7b62760e 1 6641
+[slot]   5 at +0x3c: AE 42 B5 0E 01 00 00 00 F2 19 00 00   u32: 0x0eb542ae 1 6642
+[slot]   6 at +0x48: BC A8 92 F8 01 00 00 00 F3 19 00 00   u32: 0xf892a8bc 1 6643
+[slot]   7 at +0x54: 2D FC EF FF 01 00 00 00 F4 19 00 00   u32: 0xffeffc2d 1 6644
+[page] owner=1 page entity=6650 category=2
+[slot]   0 at +0x00: 66 BF C3 E7 01 00 00 00 F5 19 00 00   u32: 0xe7c3bf66 1 6645
+[slot]   1 at +0x0c: 16 2E 12 52 01 00 00 00 F6 19 00 00   u32: 0x52122e16 1 6646
+[slot]   2 at +0x18: 88 60 9A 49 01 00 00 00 F7 19 00 00   u32: 0x499a6088 1 6647
+[slot]   3 at +0x24: 2E 1D F6 6C 01 00 00 00 F8 19 00 00   u32: 0x6cf61d2e 1 6648
+[slot]   4 at +0x30: D4 A1 A6 6A 01 00 00 00 00 00 00 00   u32: 0x6aa6a1d4 1 0
+[slot]   5 at +0x3c: 01 A9 4B 53 01 00 00 00 00 00 00 00   u32: 0x534ba901 1 0
+[slot]   6 at +0x48: 53 48 62 3B 01 00 00 00 F9 19 00 00   u32: 0x3b624853 1 6649
+[slot]   1 of 8 slots are all zero
+[page] owner=1 page entity=6658 category=4
+[slot]   0 at +0x00: B8 94 B9 AC 4E 00 00 00 00 00 00 00   u32: 0xacb994b8 78 0
+[slot]   1 at +0x0c: DC 92 A7 41 24 22 00 00 00 00 00 00   u32: 0x41a792dc 8740 0
+[slot]   2 at +0x18: 1A 41 D6 01 0E 00 00 00 00 00 00 00   u32: 0x01d6411a 14 0
+[slot]   3 at +0x24: 4B 9C 7F 0B 14 00 00 00 00 00 00 00   u32: 0x0b7f9c4b 20 0
+[slot]   4 at +0x30: FB 57 BB 0B 09 21 00 00 00 00 00 00   u32: 0x0bbb57fb 8457 0
+[slot]   5 at +0x3c: A0 8B 66 25 A0 01 00 00 00 00 00 00   u32: 0x25668ba0 416 0
+[slot]   6 at +0x48: FA 50 23 46 B0 66 00 00 00 00 00 00   u32: 0x462350fa 26288 0
+[slot]   7 at +0x54: C3 D0 1B 4E 01 00 00 00 00 00 00 00   u32: 0x4e1bd0c3 1 0
+[page] owner=1 page entity=6659 category=4
+[slot]   0 at +0x00: BF 7D 18 5B 90 01 00 00 00 00 00 00   u32: 0x5b187dbf 400 0
+[slot]   1 at +0x0c: 92 EB F3 77 E8 9F 00 00 00 00 00 00   u32: 0x77f3eb92 40936 0
+[slot]   2 at +0x18: 2D 59 AE 81 08 00 00 00 00 00 00 00   u32: 0x81ae592d 8 0
+[slot]   3 at +0x24: 5B 52 E4 8D 01 00 00 00 00 00 00 00   u32: 0x8de4525b 1 0
+[slot]   4 at +0x30: CC 46 E5 99 39 00 00 00 00 00 00 00   u32: 0x99e546cc 57 0
+[slot]   5 at +0x3c: F7 5D 3A 9A A8 01 00 00 00 00 00 00   u32: 0x9a3a5df7 424 0
+[slot]   6 at +0x48: 51 6C 2B AB 75 00 00 00 00 00 00 00   u32: 0xab2b6c51 117 0
+[slot]   7 at +0x54: F6 6B 50 BA 01 00 00 00 00 00 00 00   u32: 0xba506bf6 1 0
+[page] owner=1 page entity=6660 category=4
+[slot]   0 at +0x00: 5B AE F8 11 01 00 00 00 FB 19 00 00   u32: 0x11f8ae5b 1 6651
+[slot]   1 at +0x0c: B9 29 37 9F 01 00 00 00 FC 19 00 00   u32: 0x9f3729b9 1 6652
+[slot]   2 at +0x18: 6A 88 EF 75 01 00 00 00 FD 19 00 00   u32: 0x75ef886a 1 6653
+[slot]   3 at +0x24: 9F 76 BB 81 01 00 00 00 FE 19 00 00   u32: 0x81bb769f 1 6654
+[slot]   4 at +0x30: E6 B0 5D 19 01 00 00 00 00 00 00 00   u32: 0x195db0e6 1 0
+[slot]   5 at +0x3c: 0C 5C E8 95 01 00 00 00 FF 19 00 00   u32: 0x95e85c0c 1 6655
+[slot]   6 at +0x48: 35 93 63 E6 01 00 00 00 00 1A 00 00   u32: 0xe6639335 1 6656
+[slot]   7 at +0x54: 93 66 A1 31 94 10 00 00 00 00 00 00   u32: 0x31a16693 4244 0
+[page] owner=1 page entity=6661 category=4
+[slot]   0 at +0x00: A4 D7 89 E5 01 00 00 00 01 1A 00 00   u32: 0xe589d7a4 1 6657
+[slot]   1 at +0x0c: 04 FD A8 38 01 00 00 00 00 00 00 00   u32: 0x38a8fd04 1 0
+[slot]   2 at +0x18: 0C 28 0C 65 07 00 00 00 00 00 00 00   u32: 0x650c280c 7 0
+[slot]   3 at +0x24: 0D 79 F8 DC 0E 00 00 00 00 00 00 00   u32: 0xdcf8790d 14 0
+[slot]   4 at +0x30: F1 E9 A0 FA 0D 00 00 00 00 00 00 00   u32: 0xfaa0e9f1 13 0
+[slot]   5 at +0x3c: D4 BD 20 95 0A 00 00 00 00 00 00 00   u32: 0x9520bdd4 10 0
+[slot]   6 at +0x48: 90 F6 DE 5C E8 FB 00 00 00 00 00 00   u32: 0x5cdef690 64488 0
+[slot]   7 at +0x54: FE EA 99 9B 34 00 00 00 00 00 00 00   u32: 0x9b99eafe 52 0
+[page] owner=1 page entity=6662 category=4
+[slot]   0 at +0x00: 04 E6 F2 C6 C9 69 00 00 00 00 00 00   u32: 0xc6f2e604 27081 0
+[slot]   1 at +0x0c: 2A 9D 82 C9 FF FF 00 00 00 00 00 00   u32: 0xc9829d2a 65535 0
+[slot]   2 at +0x18: 2A 9D 82 C9 FF FF 00 00 00 00 00 00   u32: 0xc9829d2a 65535 0
+[slot]   3 at +0x24: 2A 9D 82 C9 8C F7 00 00 00 00 00 00   u32: 0xc9829d2a 63372 0
+[slot]   4 at +0x30: 4E 1E 45 CE 02 00 00 00 00 00 00 00   u32: 0xce451e4e 2 0
+[slot]   5 at +0x3c: E6 20 CB D0 CB 04 00 00 00 00 00 00   u32: 0xd0cb20e6 1227 0
+[slot]   6 at +0x48: 68 9B CE 77 01 00 00 00 00 00 00 00   u32: 0x77ce9b68 1 0
+[slot]   7 at +0x54: 56 AE AB A9 01 00 00 00 00 00 00 00   u32: 0xa9abae56 1 0
+[page] owner=1 page entity=6649 category=5
+[slot]   0 at +0x00: C5 6E D0 23 09 00 00 00 00 00 00 00   u32: 0x23d06ec5 9 0
+[slot]   1 at +0x0c: 1C BB FB 58 07 00 00 00 00 00 00 00   u32: 0x58fbbb1c 7 0
+[slot]   2 at +0x18: 32 55 F4 B0 05 00 00 00 00 00 00 00   u32: 0xb0f45532 5 0
+[slot]   3 at +0x24: 2F 3C A4 25 77 42 00 00 00 00 00 00   u32: 0x25a43c2f 17015 0
+[slot]   4 at +0x30: D5 F1 0C 2B D1 31 00 00 00 00 00 00   u32: 0x2b0cf1d5 12753 0   <- Wood Logs id
+[slot]   5 at +0x3c: A4 64 4C 33 89 03 00 00 00 00 00 00   u32: 0x334c64a4 905 0
+[slot]   6 at +0x48: A7 39 AA 3A 2A 00 00 00 00 00 00 00   u32: 0x3aaa39a7 42 0
+[slot]   7 at +0x54: 03 54 BB 4E A0 02 00 00 00 00 00 00   u32: 0x4ebb5403 672 0
+[page] owner=1 page entity=6666 category=3: all 8 slots zero
+[count] owner=1: 1 Wood Logs slot(s), but no slot offset holds 7 there and 3 in another of its 63 used slots
+[name] owner=1 component type=129 string id=9828245967645426371 text=Philotes
+[live] callbacks=8938 (+600) viewinit calls=2516 registries=2 scans=4 inventory type=276 faults recovered=0
+[live] callbacks=9539 (+601) viewinit calls=3718 registries=2 scans=6 inventory type=276 faults recovered=0
+[live] callbacks=10140 (+601) viewinit calls=4920 registries=2 scans=8 inventory type=276 faults recovered=0
+[owner] entity=1 (player) InventorySetup component type=279 links (entity:category): 1:cat2 6650:cat2 6658:cat4 6659:cat4 6660:cat4 6661:cat4 6662:cat4 6649:cat5 6666:cat3
+[owner]   setup bytes: 01 00 00 00 FA 19 00 00 02 1A 00 00 03 1A 00 00 04 1A 00 00 05 1A 00 00 06 1A 00 00 F9 19 00 00 0A 1A 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 02 04 04 04 04 04 05 03 00 00 00 00 00 00 00 01 28 28 01
+[page] owner=1 page entity=1 category=2
+[slot]   0 at +0x00: 6A 62 B9 19 01 00 00 00 ED 19 00 00   u32: 0x19b9626a 1 6637
+[slot]   1 at +0x0c: C7 74 43 E4 01 00 00 00 EE 19 00 00   u32: 0xe44374c7 1 6638
+[slot]   2 at +0x18: 8E 57 75 FE 01 00 00 00 EF 19 00 00   u32: 0xfe75578e 1 6639
+[slot]   3 at +0x24: 1D 3E 4F A5 01 00 00 00 F0 19 00 00   u32: 0xa54f3e1d 1 6640
+[slot]   4 at +0x30: 0E 76 62 7B 01 00 00 00 F1 19 00 00   u32: 0x7b62760e 1 6641
+[slot]   5 at +0x3c: AE 42 B5 0E 01 00 00 00 F2 19 00 00   u32: 0x0eb542ae 1 6642
+[slot]   6 at +0x48: BC A8 92 F8 01 00 00 00 F3 19 00 00   u32: 0xf892a8bc 1 6643
+[slot]   7 at +0x54: 2D FC EF FF 01 00 00 00 F4 19 00 00   u32: 0xffeffc2d 1 6644
+[page] owner=1 page entity=6650 category=2
+[slot]   0 at +0x00: 66 BF C3 E7 01 00 00 00 F5 19 00 00   u32: 0xe7c3bf66 1 6645
+[slot]   1 at +0x0c: 16 2E 12 52 01 00 00 00 F6 19 00 00   u32: 0x52122e16 1 6646
+[slot]   2 at +0x18: 88 60 9A 49 01 00 00 00 F7 19 00 00   u32: 0x499a6088 1 6647
+[slot]   3 at +0x24: 2E 1D F6 6C 01 00 00 00 F8 19 00 00   u32: 0x6cf61d2e 1 6648
+[slot]   4 at +0x30: D4 A1 A6 6A 01 00 00 00 00 00 00 00   u32: 0x6aa6a1d4 1 0
+[slot]   5 at +0x3c: 01 A9 4B 53 01 00 00 00 00 00 00 00   u32: 0x534ba901 1 0
+[slot]   6 at +0x48: 53 48 62 3B 01 00 00 00 F9 19 00 00   u32: 0x3b624853 1 6649
+[slot]   1 of 8 slots are all zero
+[page] owner=1 page entity=6658 category=4
+[slot]   0 at +0x00: B8 94 B9 AC 4E 00 00 00 00 00 00 00   u32: 0xacb994b8 78 0
+[slot]   1 at +0x0c: DC 92 A7 41 24 22 00 00 00 00 00 00   u32: 0x41a792dc 8740 0
+[slot]   2 at +0x18: 1A 41 D6 01 0E 00 00 00 00 00 00 00   u32: 0x01d6411a 14 0
+[slot]   3 at +0x24: 4B 9C 7F 0B 14 00 00 00 00 00 00 00   u32: 0x0b7f9c4b 20 0
+[slot]   4 at +0x30: FB 57 BB 0B 09 21 00 00 00 00 00 00   u32: 0x0bbb57fb 8457 0
+[slot]   5 at +0x3c: A0 8B 66 25 A0 01 00 00 00 00 00 00   u32: 0x25668ba0 416 0
+[slot]   6 at +0x48: FA 50 23 46 B0 66 00 00 00 00 00 00   u32: 0x462350fa 26288 0
+[slot]   7 at +0x54: C3 D0 1B 4E 01 00 00 00 00 00 00 00   u32: 0x4e1bd0c3 1 0
+[page] owner=1 page entity=6659 category=4
+[slot]   0 at +0x00: BF 7D 18 5B 90 01 00 00 00 00 00 00   u32: 0x5b187dbf 400 0
+[slot]   1 at +0x0c: 92 EB F3 77 E8 9F 00 00 00 00 00 00   u32: 0x77f3eb92 40936 0
+[slot]   2 at +0x18: 2D 59 AE 81 08 00 00 00 00 00 00 00   u32: 0x81ae592d 8 0
+[slot]   3 at +0x24: 5B 52 E4 8D 01 00 00 00 00 00 00 00   u32: 0x8de4525b 1 0
+[slot]   4 at +0x30: CC 46 E5 99 39 00 00 00 00 00 00 00   u32: 0x99e546cc 57 0
+[slot]   5 at +0x3c: F7 5D 3A 9A A8 01 00 00 00 00 00 00   u32: 0x9a3a5df7 424 0
+[slot]   6 at +0x48: 51 6C 2B AB 75 00 00 00 00 00 00 00   u32: 0xab2b6c51 117 0
+[slot]   7 at +0x54: F6 6B 50 BA 01 00 00 00 00 00 00 00   u32: 0xba506bf6 1 0
+[page] owner=1 page entity=6660 category=4
+[slot]   0 at +0x00: 5B AE F8 11 01 00 00 00 FB 19 00 00   u32: 0x11f8ae5b 1 6651
+[slot]   1 at +0x0c: B9 29 37 9F 01 00 00 00 FC 19 00 00   u32: 0x9f3729b9 1 6652
+[slot]   2 at +0x18: 6A 88 EF 75 01 00 00 00 FD 19 00 00   u32: 0x75ef886a 1 6653
+[slot]   3 at +0x24: 9F 76 BB 81 01 00 00 00 FE 19 00 00   u32: 0x81bb769f 1 6654
+[slot]   4 at +0x30: E6 B0 5D 19 01 00 00 00 00 00 00 00   u32: 0x195db0e6 1 0
+[slot]   5 at +0x3c: 0C 5C E8 95 01 00 00 00 FF 19 00 00   u32: 0x95e85c0c 1 6655
+[slot]   6 at +0x48: 35 93 63 E6 01 00 00 00 00 1A 00 00   u32: 0xe6639335 1 6656
+[slot]   7 at +0x54: 93 66 A1 31 94 10 00 00 00 00 00 00   u32: 0x31a16693 4244 0
+[page] owner=1 page entity=6661 category=4
+[slot]   0 at +0x00: A4 D7 89 E5 01 00 00 00 01 1A 00 00   u32: 0xe589d7a4 1 6657
+[slot]   1 at +0x0c: 04 FD A8 38 01 00 00 00 00 00 00 00   u32: 0x38a8fd04 1 0
+[slot]   2 at +0x18: 0C 28 0C 65 07 00 00 00 00 00 00 00   u32: 0x650c280c 7 0
+[slot]   3 at +0x24: 0D 79 F8 DC 0E 00 00 00 00 00 00 00   u32: 0xdcf8790d 14 0
+[slot]   4 at +0x30: F1 E9 A0 FA 0D 00 00 00 00 00 00 00   u32: 0xfaa0e9f1 13 0
+[slot]   5 at +0x3c: D4 BD 20 95 0A 00 00 00 00 00 00 00   u32: 0x9520bdd4 10 0
+[slot]   6 at +0x48: FE EA 99 9B 34 00 00 00 00 00 00 00   u32: 0x9b99eafe 52 0
+[slot]   1 of 8 slots are all zero
+[page] owner=1 page entity=6662 category=4
+[slot]   0 at +0x00: 04 E6 F2 C6 C9 69 00 00 00 00 00 00   u32: 0xc6f2e604 27081 0
+[slot]   1 at +0x0c: 2A 9D 82 C9 FF FF 00 00 00 00 00 00   u32: 0xc9829d2a 65535 0
+[slot]   2 at +0x18: 2A 9D 82 C9 FF FF 00 00 00 00 00 00   u32: 0xc9829d2a 65535 0
+[slot]   3 at +0x24: 2A 9D 82 C9 8C F7 00 00 00 00 00 00   u32: 0xc9829d2a 63372 0
+[slot]   4 at +0x30: 4E 1E 45 CE 02 00 00 00 00 00 00 00   u32: 0xce451e4e 2 0
+[slot]   5 at +0x3c: E6 20 CB D0 CB 04 00 00 00 00 00 00   u32: 0xd0cb20e6 1227 0
+[slot]   6 at +0x48: 68 9B CE 77 01 00 00 00 00 00 00 00   u32: 0x77ce9b68 1 0
+[slot]   7 at +0x54: 56 AE AB A9 01 00 00 00 00 00 00 00   u32: 0xa9abae56 1 0
+[page] owner=1 page entity=6649 category=5
+[slot]   0 at +0x00: C5 6E D0 23 09 00 00 00 00 00 00 00   u32: 0x23d06ec5 9 0
+[slot]   1 at +0x0c: 1C BB FB 58 07 00 00 00 00 00 00 00   u32: 0x58fbbb1c 7 0
+[slot]   2 at +0x18: 32 55 F4 B0 05 00 00 00 00 00 00 00   u32: 0xb0f45532 5 0
+[slot]   3 at +0x24: 2F 3C A4 25 77 42 00 00 00 00 00 00   u32: 0x25a43c2f 17015 0
+[slot]   4 at +0x30: D5 F1 0C 2B D1 31 00 00 00 00 00 00   u32: 0x2b0cf1d5 12753 0   <- Wood Logs id
+[slot]   5 at +0x3c: A4 64 4C 33 89 03 00 00 00 00 00 00   u32: 0x334c64a4 905 0
+[slot]   6 at +0x48: A7 39 AA 3A 2A 00 00 00 00 00 00 00   u32: 0x3aaa39a7 42 0
+[slot]   7 at +0x54: 03 54 BB 4E A0 02 00 00 00 00 00 00   u32: 0x4ebb5403 672 0
+[page] owner=1 page entity=6666 category=3: all 8 slots zero
+[count] owner=1: 1 Wood Logs slot(s), but no slot offset holds 7 there and 3 in another of its 62 used slots
+[name] owner=1 component type=129 string id=9828245967645426371 text=Philotes
+[owner] entity=1 (player) InventorySetup component type=279 links (entity:category): 1:cat2 6650:cat2 6658:cat4 6659:cat4 6660:cat4 6661:cat4 6662:cat4 6649:cat5 6666:cat3
+[owner]   setup bytes: 01 00 00 00 FA 19 00 00 02 1A 00 00 03 1A 00 00 04 1A 00 00 05 1A 00 00 06 1A 00 00 F9 19 00 00 0A 1A 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 02 04 04 04 04 04 05 03 00 00 00 00 00 00 00 01 28 28 01
+[page] owner=1 page entity=1 category=2
+[slot]   0 at +0x00: 6A 62 B9 19 01 00 00 00 ED 19 00 00   u32: 0x19b9626a 1 6637
+[slot]   1 at +0x0c: C7 74 43 E4 01 00 00 00 EE 19 00 00   u32: 0xe44374c7 1 6638
+[slot]   2 at +0x18: 8E 57 75 FE 01 00 00 00 EF 19 00 00   u32: 0xfe75578e 1 6639
+[slot]   3 at +0x24: 1D 3E 4F A5 01 00 00 00 F0 19 00 00   u32: 0xa54f3e1d 1 6640
+[slot]   4 at +0x30: 0E 76 62 7B 01 00 00 00 F1 19 00 00   u32: 0x7b62760e 1 6641
+[slot]   5 at +0x3c: AE 42 B5 0E 01 00 00 00 F2 19 00 00   u32: 0x0eb542ae 1 6642
+[slot]   6 at +0x48: BC A8 92 F8 01 00 00 00 F3 19 00 00   u32: 0xf892a8bc 1 6643
+[slot]   7 at +0x54: 2D FC EF FF 01 00 00 00 F4 19 00 00   u32: 0xffeffc2d 1 6644
+[page] owner=1 page entity=6650 category=2
+[slot]   0 at +0x00: 66 BF C3 E7 01 00 00 00 F5 19 00 00   u32: 0xe7c3bf66 1 6645
+[slot]   1 at +0x0c: 16 2E 12 52 01 00 00 00 F6 19 00 00   u32: 0x52122e16 1 6646
+[slot]   2 at +0x18: 88 60 9A 49 01 00 00 00 F7 19 00 00   u32: 0x499a6088 1 6647
+[slot]   3 at +0x24: 2E 1D F6 6C 01 00 00 00 F8 19 00 00   u32: 0x6cf61d2e 1 6648
+[slot]   4 at +0x30: D4 A1 A6 6A 01 00 00 00 00 00 00 00   u32: 0x6aa6a1d4 1 0
+[slot]   5 at +0x3c: 01 A9 4B 53 01 00 00 00 00 00 00 00   u32: 0x534ba901 1 0
+[slot]   6 at +0x48: 53 48 62 3B 01 00 00 00 F9 19 00 00   u32: 0x3b624853 1 6649
+[slot]   1 of 8 slots are all zero
+[page] owner=1 page entity=6658 category=4
+[slot]   0 at +0x00: B8 94 B9 AC 4E 00 00 00 00 00 00 00   u32: 0xacb994b8 78 0
+[slot]   1 at +0x0c: DC 92 A7 41 24 22 00 00 00 00 00 00   u32: 0x41a792dc 8740 0
+[slot]   2 at +0x18: 1A 41 D6 01 0E 00 00 00 00 00 00 00   u32: 0x01d6411a 14 0
+[slot]   3 at +0x24: 4B 9C 7F 0B 14 00 00 00 00 00 00 00   u32: 0x0b7f9c4b 20 0
+[slot]   4 at +0x30: FB 57 BB 0B 09 21 00 00 00 00 00 00   u32: 0x0bbb57fb 8457 0
+[slot]   5 at +0x3c: A0 8B 66 25 A0 01 00 00 00 00 00 00   u32: 0x25668ba0 416 0
+[slot]   6 at +0x48: FA 50 23 46 B0 66 00 00 00 00 00 00   u32: 0x462350fa 26288 0
+[slot]   7 at +0x54: C3 D0 1B 4E 01 00 00 00 00 00 00 00   u32: 0x4e1bd0c3 1 0
+[page] owner=1 page entity=6659 category=4
+[slot]   0 at +0x00: BF 7D 18 5B 90 01 00 00 00 00 00 00   u32: 0x5b187dbf 400 0
+[slot]   1 at +0x0c: 92 EB F3 77 E8 9F 00 00 00 00 00 00   u32: 0x77f3eb92 40936 0
+[slot]   2 at +0x18: 2D 59 AE 81 08 00 00 00 00 00 00 00   u32: 0x81ae592d 8 0
+[slot]   3 at +0x24: 5B 52 E4 8D 01 00 00 00 00 00 00 00   u32: 0x8de4525b 1 0
+[slot]   4 at +0x30: CC 46 E5 99 39 00 00 00 00 00 00 00   u32: 0x99e546cc 57 0
+[slot]   5 at +0x3c: F7 5D 3A 9A A8 01 00 00 00 00 00 00   u32: 0x9a3a5df7 424 0
+[slot]   6 at +0x48: 51 6C 2B AB 75 00 00 00 00 00 00 00   u32: 0xab2b6c51 117 0
+[slot]   7 at +0x54: F6 6B 50 BA 01 00 00 00 00 00 00 00   u32: 0xba506bf6 1 0
+[page] owner=1 page entity=6660 category=4
+[slot]   0 at +0x00: 5B AE F8 11 01 00 00 00 FB 19 00 00   u32: 0x11f8ae5b 1 6651
+[slot]   1 at +0x0c: B9 29 37 9F 01 00 00 00 FC 19 00 00   u32: 0x9f3729b9 1 6652
+[slot]   2 at +0x18: 6A 88 EF 75 01 00 00 00 FD 19 00 00   u32: 0x75ef886a 1 6653
+[slot]   3 at +0x24: 9F 76 BB 81 01 00 00 00 FE 19 00 00   u32: 0x81bb769f 1 6654
+[slot]   4 at +0x30: E6 B0 5D 19 01 00 00 00 00 00 00 00   u32: 0x195db0e6 1 0
+[slot]   5 at +0x3c: 0C 5C E8 95 01 00 00 00 FF 19 00 00   u32: 0x95e85c0c 1 6655
+[slot]   6 at +0x48: 35 93 63 E6 01 00 00 00 00 1A 00 00   u32: 0xe6639335 1 6656
+[slot]   7 at +0x54: 93 66 A1 31 94 10 00 00 00 00 00 00   u32: 0x31a16693 4244 0
+[page] owner=1 page entity=6661 category=4
+[slot]   0 at +0x00: A4 D7 89 E5 01 00 00 00 01 1A 00 00   u32: 0xe589d7a4 1 6657
+[slot]   1 at +0x0c: 04 FD A8 38 01 00 00 00 00 00 00 00   u32: 0x38a8fd04 1 0
+[slot]   2 at +0x18: 0C 28 0C 65 07 00 00 00 00 00 00 00   u32: 0x650c280c 7 0
+[slot]   4 at +0x30: F1 E9 A0 FA 0D 00 00 00 00 00 00 00   u32: 0xfaa0e9f1 13 0
+[slot]   4 of 8 slots are all zero
+[page] owner=1 page entity=6662 category=4
+[slot]   0 at +0x00: 04 E6 F2 C6 C9 69 00 00 00 00 00 00   u32: 0xc6f2e604 27081 0
+[slot]   1 at +0x0c: 2A 9D 82 C9 FF FF 00 00 00 00 00 00   u32: 0xc9829d2a 65535 0
+[slot]   2 at +0x18: 2A 9D 82 C9 FF FF 00 00 00 00 00 00   u32: 0xc9829d2a 65535 0
+[slot]   3 at +0x24: 2A 9D 82 C9 8C F7 00 00 00 00 00 00   u32: 0xc9829d2a 63372 0
+[slot]   4 at +0x30: 4E 1E 45 CE 02 00 00 00 00 00 00 00   u32: 0xce451e4e 2 0
+[slot]   5 at +0x3c: E6 20 CB D0 CB 04 00 00 00 00 00 00   u32: 0xd0cb20e6 1227 0
+[slot]   6 at +0x48: 68 9B CE 77 01 00 00 00 00 00 00 00   u32: 0x77ce9b68 1 0
+[slot]   7 at +0x54: 56 AE AB A9 01 00 00 00 00 00 00 00   u32: 0xa9abae56 1 0
+[page] owner=1 page entity=6649 category=5
+[slot]   0 at +0x00: C5 6E D0 23 09 00 00 00 00 00 00 00   u32: 0x23d06ec5 9 0
+[slot]   1 at +0x0c: 1C BB FB 58 07 00 00 00 00 00 00 00   u32: 0x58fbbb1c 7 0
+[slot]   2 at +0x18: 32 55 F4 B0 05 00 00 00 00 00 00 00   u32: 0xb0f45532 5 0
+[slot]   3 at +0x24: 2F 3C A4 25 77 42 00 00 00 00 00 00   u32: 0x25a43c2f 17015 0
+[slot]   4 at +0x30: D5 F1 0C 2B D1 31 00 00 00 00 00 00   u32: 0x2b0cf1d5 12753 0   <- Wood Logs id
+[slot]   5 at +0x3c: A4 64 4C 33 89 03 00 00 00 00 00 00   u32: 0x334c64a4 905 0
+[slot]   6 at +0x48: A7 39 AA 3A 2A 00 00 00 00 00 00 00   u32: 0x3aaa39a7 42 0
+[slot]   7 at +0x54: 03 54 BB 4E A0 02 00 00 00 00 00 00   u32: 0x4ebb5403 672 0
+[page] owner=1 page entity=6666 category=3: all 8 slots zero
+[count] owner=1: 1 Wood Logs slot(s), but no slot offset holds 7 there and 3 in another of its 59 used slots
+[name] owner=1 component type=129 string id=9828245967645426371 text=Philotes
+[live] callbacks=10741 (+601) viewinit calls=6122 registries=2 scans=10 inventory type=276 faults recovered=0
+[owner] entity=6649 InventorySetup component type=279 links (entity:category): 6649:cat4 6663:cat4 6664:cat4 6665:cat4
+[owner]   setup bytes: F9 19 00 00 07 1A 00 00 08 1A 00 00 09 1A 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 04 04 04 00 00 00 00 00 00 00 00 00 00 00 00 00 20 20 01
+[page] owner=6649 page entity=6649 category=4
+[slot]   0 at +0x00: C5 6E D0 23 09 00 00 00 00 00 00 00   u32: 0x23d06ec5 9 0
+[slot]   1 at +0x0c: 1C BB FB 58 07 00 00 00 00 00 00 00   u32: 0x58fbbb1c 7 0
+[slot]   2 at +0x18: 32 55 F4 B0 05 00 00 00 00 00 00 00   u32: 0xb0f45532 5 0
+[slot]   3 at +0x24: 2F 3C A4 25 77 42 00 00 00 00 00 00   u32: 0x25a43c2f 17015 0
+[slot]   4 at +0x30: D5 F1 0C 2B D1 31 00 00 00 00 00 00   u32: 0x2b0cf1d5 12753 0   <- Wood Logs id
+[slot]   5 at +0x3c: A4 64 4C 33 89 03 00 00 00 00 00 00   u32: 0x334c64a4 905 0
+[slot]   6 at +0x48: A7 39 AA 3A 2A 00 00 00 00 00 00 00   u32: 0x3aaa39a7 42 0
+[slot]   7 at +0x54: 03 54 BB 4E A0 02 00 00 00 00 00 00   u32: 0x4ebb5403 672 0
+[page] owner=6649 page entity=6663 category=4
+[slot]   0 at +0x00: DF 94 2F 59 7A 00 00 00 00 00 00 00   u32: 0x592f94df 122 0
+[slot]   1 at +0x0c: 90 F6 DE 5C 28 3E 00 00 00 00 00 00   u32: 0x5cdef690 15912 0
+[slot]   2 at +0x18: 28 6A 35 6B 1D 0A 00 00 00 00 00 00   u32: 0x6b356a28 2589 0
+[slot]   3 at +0x24: A2 F6 9F FE 04 00 00 00 00 00 00 00   u32: 0xfe9ff6a2 4 0
+[slot]   4 at +0x30: 32 76 9F 7C 01 00 00 00 00 00 00 00   u32: 0x7c9f7632 1 0
+[slot]   5 at +0x3c: 74 61 94 98 16 00 00 00 00 00 00 00   u32: 0x98946174 22 0
+[slot]   6 at +0x48: E1 B3 5A 99 1A 00 00 00 00 00 00 00   u32: 0x995ab3e1 26 0
+[slot]   7 at +0x54: 64 2F 87 A3 4C 00 00 00 00 00 00 00   u32: 0xa3872f64 76 0
+[page] owner=6649 page entity=6664 category=4
+[slot]   0 at +0x00: 68 7B A9 C5 5E 01 00 00 00 00 00 00   u32: 0xc5a97b68 350 0
+[slot]   1 at +0x0c: 9B EE 89 0D 07 00 00 00 00 00 00 00   u32: 0x0d89ee9b 7 0
+[slot]   2 at +0x18: AB C2 82 56 17 00 00 00 00 00 00 00   u32: 0x5682c2ab 23 0
+[slot]   3 at +0x24: A5 24 7E 3C 5C 01 00 00 00 00 00 00   u32: 0x3c7e24a5 348 0
+[slot]   4 at +0x30: B1 7B F5 F4 86 07 00 00 00 00 00 00   u32: 0xf4f57bb1 1926 0
+[slot]   5 at +0x3c: FB 0C E2 81 65 00 00 00 00 00 00 00   u32: 0x81e20cfb 101 0
+[slot]   6 at +0x48: 5B 7B E6 07 87 00 00 00 00 00 00 00   u32: 0x07e67b5b 135 0
+[slot]   7 at +0x54: 08 77 66 27 05 00 00 00 00 00 00 00   u32: 0x27667708 5 0
+[page] owner=6649 page entity=6665 category=4
+[slot]   0 at +0x00: 14 B2 FE 18 22 00 00 00 00 00 00 00   u32: 0x18feb214 34 0
+[slot]   1 at +0x0c: 02 50 8B 83 01 00 00 00 00 00 00 00   u32: 0x838b5002 1 0
+[slot]   2 at +0x18: 68 13 0C 91 07 00 00 00 00 00 00 00   u32: 0x910c1368 7 0
+[slot]   3 at +0x24: B8 29 93 5B 05 00 00 00 00 00 00 00   u32: 0x5b9329b8 5 0
+[slot]   4 at +0x30: D4 4C C5 54 80 00 00 00 00 00 00 00   u32: 0x54c54cd4 128 0
+[slot]   5 at +0x3c: 7A 6F D4 CC 05 00 00 00 00 00 00 00   u32: 0xccd46f7a 5 0
+[slot]   2 of 8 slots are all zero
+[count] owner=6649: 1 Wood Logs slot(s), but no slot offset holds 7 there and 3 in another of its 30 used slots
+[name] owner=6649: none of its 3 component values is a custom string id (no custom name, or not in the store)
+[owner] entity=6649 InventorySetup component type=279 links (entity:category): 6649:cat4 6663:cat4 6664:cat4 6665:cat4
+[owner]   setup bytes: F9 19 00 00 07 1A 00 00 08 1A 00 00 09 1A 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 04 04 04 00 00 00 00 00 00 00 00 00 00 00 00 00 20 20 01
+[page] owner=6649 page entity=6649 category=4
+[slot]   0 at +0x00: C5 6E D0 23 09 00 00 00 00 00 00 00   u32: 0x23d06ec5 9 0
+[slot]   1 at +0x0c: 1C BB FB 58 07 00 00 00 00 00 00 00   u32: 0x58fbbb1c 7 0
+[slot]   2 at +0x18: 32 55 F4 B0 05 00 00 00 00 00 00 00   u32: 0xb0f45532 5 0
+[slot]   3 at +0x24: 2F 3C A4 25 77 42 00 00 00 00 00 00   u32: 0x25a43c2f 17015 0
+[slot]   4 at +0x30: D5 F1 0C 2B D1 31 00 00 00 00 00 00   u32: 0x2b0cf1d5 12753 0   <- Wood Logs id
+[slot]   5 at +0x3c: A4 64 4C 33 89 03 00 00 00 00 00 00   u32: 0x334c64a4 905 0
+[slot]   6 at +0x48: A7 39 AA 3A 2A 00 00 00 00 00 00 00   u32: 0x3aaa39a7 42 0
+[slot]   7 at +0x54: 03 54 BB 4E A0 02 00 00 00 00 00 00   u32: 0x4ebb5403 672 0
+[page] owner=6649 page entity=6663 category=4
+[slot]   0 at +0x00: DF 94 2F 59 7A 00 00 00 00 00 00 00   u32: 0x592f94df 122 0
+[slot]   1 at +0x0c: 90 F6 DE 5C 28 3E 00 00 00 00 00 00   u32: 0x5cdef690 15912 0
+[slot]   2 at +0x18: 28 6A 35 6B 1D 0A 00 00 00 00 00 00   u32: 0x6b356a28 2589 0
+[slot]   3 at +0x24: A2 F6 9F FE 04 00 00 00 00 00 00 00   u32: 0xfe9ff6a2 4 0
+[slot]   4 at +0x30: 32 76 9F 7C 01 00 00 00 00 00 00 00   u32: 0x7c9f7632 1 0
+[slot]   5 at +0x3c: 74 61 94 98 16 00 00 00 00 00 00 00   u32: 0x98946174 22 0
+[slot]   6 at +0x48: E1 B3 5A 99 1A 00 00 00 00 00 00 00   u32: 0x995ab3e1 26 0
+[slot]   7 at +0x54: 64 2F 87 A3 4C 00 00 00 00 00 00 00   u32: 0xa3872f64 76 0
+[page] owner=6649 page entity=6664 category=4
+[slot]   0 at +0x00: 68 7B A9 C5 5E 01 00 00 00 00 00 00   u32: 0xc5a97b68 350 0
+[slot]   1 at +0x0c: 9B EE 89 0D 07 00 00 00 00 00 00 00   u32: 0x0d89ee9b 7 0
+[slot]   2 at +0x18: AB C2 82 56 17 00 00 00 00 00 00 00   u32: 0x5682c2ab 23 0
+[slot]   3 at +0x24: A5 24 7E 3C 5C 01 00 00 00 00 00 00   u32: 0x3c7e24a5 348 0
+[slot]   4 at +0x30: B1 7B F5 F4 86 07 00 00 00 00 00 00   u32: 0xf4f57bb1 1926 0
+[slot]   5 at +0x3c: FB 0C E2 81 65 00 00 00 00 00 00 00   u32: 0x81e20cfb 101 0
+[slot]   6 at +0x48: 5B 7B E6 07 87 00 00 00 00 00 00 00   u32: 0x07e67b5b 135 0
+[slot]   7 at +0x54: 08 77 66 27 05 00 00 00 00 00 00 00   u32: 0x27667708 5 0
+[page] owner=6649 page entity=6665 category=4
+[slot]   0 at +0x00: 14 B2 FE 18 22 00 00 00 00 00 00 00   u32: 0x18feb214 34 0
+[slot]   7 of 8 slots are all zero
+[count] owner=6649: 1 Wood Logs slot(s), but no slot offset holds 7 there and 3 in another of its 25 used slots
+[name] owner=6649: none of its 3 component values is a custom string id (no custom name, or not in the store)
+[live] callbacks=11342 (+601) viewinit calls=7324 registries=2 scans=12 inventory type=276 faults recovered=0
+[owner] entity=6649 InventorySetup component type=279 links (entity:category): 6649:cat4 6663:cat4 6664:cat4 6665:cat4
+[owner]   setup bytes: F9 19 00 00 07 1A 00 00 08 1A 00 00 09 1A 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 04 04 04 00 00 00 00 00 00 00 00 00 00 00 00 00 20 20 01
+[page] owner=6649 page entity=6649 category=4
+[slot]   0 at +0x00: C5 6E D0 23 09 00 00 00 00 00 00 00   u32: 0x23d06ec5 9 0
+[slot]   1 at +0x0c: 1C BB FB 58 07 00 00 00 00 00 00 00   u32: 0x58fbbb1c 7 0
+[slot]   2 at +0x18: 32 55 F4 B0 05 00 00 00 00 00 00 00   u32: 0xb0f45532 5 0
+[slot]   3 at +0x24: 2F 3C A4 25 77 42 00 00 00 00 00 00   u32: 0x25a43c2f 17015 0
+[slot]   4 at +0x30: D5 F1 0C 2B D1 31 00 00 00 00 00 00   u32: 0x2b0cf1d5 12753 0   <- Wood Logs id
+[slot]   5 at +0x3c: A4 64 4C 33 89 03 00 00 00 00 00 00   u32: 0x334c64a4 905 0
+[slot]   6 at +0x48: A7 39 AA 3A 2A 00 00 00 00 00 00 00   u32: 0x3aaa39a7 42 0
+[slot]   7 at +0x54: 03 54 BB 4E A0 02 00 00 00 00 00 00   u32: 0x4ebb5403 672 0
+[page] owner=6649 page entity=6663 category=4
+[slot]   0 at +0x00: DF 94 2F 59 7A 00 00 00 00 00 00 00   u32: 0x592f94df 122 0
+[slot]   1 at +0x0c: 90 F6 DE 5C 28 3E 00 00 00 00 00 00   u32: 0x5cdef690 15912 0
+[slot]   2 at +0x18: 28 6A 35 6B 1D 0A 00 00 00 00 00 00   u32: 0x6b356a28 2589 0
+[slot]   3 at +0x24: A2 F6 9F FE 04 00 00 00 00 00 00 00   u32: 0xfe9ff6a2 4 0
+[slot]   4 at +0x30: 32 76 9F 7C 01 00 00 00 00 00 00 00   u32: 0x7c9f7632 1 0
+[slot]   5 at +0x3c: 74 61 94 98 16 00 00 00 00 00 00 00   u32: 0x98946174 22 0
+[slot]   6 at +0x48: E1 B3 5A 99 1A 00 00 00 00 00 00 00   u32: 0x995ab3e1 26 0
+[slot]   7 at +0x54: 64 2F 87 A3 4C 00 00 00 00 00 00 00   u32: 0xa3872f64 76 0
+[page] owner=6649 page entity=6664 category=4
+[slot]   7 at +0x54: 08 77 66 27 05 00 00 00 00 00 00 00   u32: 0x27667708 5 0
+[slot]   7 of 8 slots are all zero
+[page] owner=6649 page entity=6665 category=4: all 8 slots zero
+[count] owner=6649: 1 Wood Logs slot(s), but no slot offset holds 7 there and 3 in another of its 17 used slots
+[name] owner=6649: none of its 3 component values is a custom string id (no custom name, or not in the store)
+[owner] entity=6649 InventorySetup component type=279 links (entity:category): 6649:cat4 6663:cat4 6664:cat4 6665:cat4
+[owner]   setup bytes: F9 19 00 00 07 1A 00 00 08 1A 00 00 09 1A 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 04 04 04 00 00 00 00 00 00 00 00 00 00 00 00 00 20 20 01
+[page] owner=6649 page entity=6649 category=4
+[slot]   0 at +0x00: C5 6E D0 23 09 00 00 00 00 00 00 00   u32: 0x23d06ec5 9 0
+[slot]   1 at +0x0c: 1C BB FB 58 07 00 00 00 00 00 00 00   u32: 0x58fbbb1c 7 0
+[slot]   2 at +0x18: 32 55 F4 B0 05 00 00 00 00 00 00 00   u32: 0xb0f45532 5 0
+[slot]   3 at +0x24: 2F 3C A4 25 77 42 00 00 00 00 00 00   u32: 0x25a43c2f 17015 0
+[slot]   4 at +0x30: D5 F1 0C 2B D1 31 00 00 00 00 00 00   u32: 0x2b0cf1d5 12753 0   <- Wood Logs id
+[slot]   5 at +0x3c: A4 64 4C 33 89 03 00 00 00 00 00 00   u32: 0x334c64a4 905 0
+[slot]   6 at +0x48: A7 39 AA 3A 2A 00 00 00 00 00 00 00   u32: 0x3aaa39a7 42 0
+[slot]   7 at +0x54: 03 54 BB 4E A0 02 00 00 00 00 00 00   u32: 0x4ebb5403 672 0
+[page] owner=6649 page entity=6663 category=4
+[slot]   0 at +0x00: DF 94 2F 59 7A 00 00 00 00 00 00 00   u32: 0x592f94df 122 0
+[slot]   1 at +0x0c: 90 F6 DE 5C 28 3E 00 00 00 00 00 00   u32: 0x5cdef690 15912 0
+[slot]   6 of 8 slots are all zero
+[page] owner=6649 page entity=6664 category=4: all 8 slots zero
+[page] owner=6649 page entity=6665 category=4: all 8 slots zero
+[count] owner=6649: 1 Wood Logs slot(s), but no slot offset holds 7 there and 3 in another of its 10 used slots
+[name] owner=6649: none of its 3 component values is a custom string id (no custom name, or not in the store)
+[live] callbacks=11943 (+601) viewinit calls=8526 registries=2 scans=14 inventory type=276 faults recovered=0
+[hit] registry=0x3006c095ec0 entity=6649 component type=276 data=0x3007fd252c0: Wood Logs id at +0x30 (start of a 12-byte slot)
+[hit]   first 96 bytes: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 32 55 F4 B0 05 00 00 00 00 00 00 00 2F 3C A4 25 77 42 00 00 00 00 00 00 D5 F1 0C 2B D1 31 00 00 00 00 00 00 A4 64 4C 33 89 03 00 00 00 00 00 00 A7 39 AA 3A 2A 00 00 00 00 00 00 00 03 54 BB 4E A0 02 00 00 00 00 00 00
+[owner] entity=6649 InventorySetup component type=279 links (entity:category): 6649:cat4 6663:cat4 6664:cat4 6665:cat4
+[owner]   setup bytes: F9 19 00 00 07 1A 00 00 08 1A 00 00 09 1A 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 04 04 04 00 00 00 00 00 00 00 00 00 00 00 00 00 20 20 01
+[page] owner=6649 page entity=6649 category=4
+[slot]   2 at +0x18: 32 55 F4 B0 05 00 00 00 00 00 00 00   u32: 0xb0f45532 5 0
+[slot]   3 at +0x24: 2F 3C A4 25 77 42 00 00 00 00 00 00   u32: 0x25a43c2f 17015 0
+[slot]   4 at +0x30: D5 F1 0C 2B D1 31 00 00 00 00 00 00   u32: 0x2b0cf1d5 12753 0   <- Wood Logs id
+[slot]   5 at +0x3c: A4 64 4C 33 89 03 00 00 00 00 00 00   u32: 0x334c64a4 905 0
+[slot]   6 at +0x48: A7 39 AA 3A 2A 00 00 00 00 00 00 00   u32: 0x3aaa39a7 42 0
+[slot]   7 at +0x54: 03 54 BB 4E A0 02 00 00 00 00 00 00   u32: 0x4ebb5403 672 0
+[slot]   2 of 8 slots are all zero
+[page] owner=6649 page entity=6663 category=4: all 8 slots zero
+[page] owner=6649 page entity=6664 category=4: all 8 slots zero
+[page] owner=6649 page entity=6665 category=4: all 8 slots zero
+[count] owner=6649: 1 Wood Logs slot(s), but no slot offset holds 7 there and 3 in another of its 6 used slots
+[owner] entity=1 (player) InventorySetup component type=279 links (entity:category): 1:cat2 6650:cat2 6658:cat4 6659:cat4 6660:cat4 6661:cat4 6662:cat4 6649:cat5 6666:cat3
+[owner]   setup bytes: 01 00 00 00 FA 19 00 00 02 1A 00 00 03 1A 00 00 04 1A 00 00 05 1A 00 00 06 1A 00 00 F9 19 00 00 0A 1A 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 02 04 04 04 04 04 05 03 00 00 00 00 00 00 00 01 28 28 01
+[page] owner=1 page entity=1 category=2
+[slot]   0 at +0x00: 6A 62 B9 19 01 00 00 00 ED 19 00 00   u32: 0x19b9626a 1 6637
+[slot]   1 at +0x0c: C7 74 43 E4 01 00 00 00 EE 19 00 00   u32: 0xe44374c7 1 6638
+[slot]   2 at +0x18: 8E 57 75 FE 01 00 00 00 EF 19 00 00   u32: 0xfe75578e 1 6639
+[slot]   3 at +0x24: 1D 3E 4F A5 01 00 00 00 F0 19 00 00   u32: 0xa54f3e1d 1 6640
+[slot]   4 at +0x30: 0E 76 62 7B 01 00 00 00 F1 19 00 00   u32: 0x7b62760e 1 6641
+[slot]   5 at +0x3c: AE 42 B5 0E 01 00 00 00 F2 19 00 00   u32: 0x0eb542ae 1 6642
+[slot]   6 at +0x48: BC A8 92 F8 01 00 00 00 F3 19 00 00   u32: 0xf892a8bc 1 6643
+[slot]   7 at +0x54: 2D FC EF FF 01 00 00 00 F4 19 00 00   u32: 0xffeffc2d 1 6644
+[page] owner=1 page entity=6650 category=2
+[slot]   0 at +0x00: 66 BF C3 E7 01 00 00 00 F5 19 00 00   u32: 0xe7c3bf66 1 6645
+[slot]   1 at +0x0c: 16 2E 12 52 01 00 00 00 F6 19 00 00   u32: 0x52122e16 1 6646
+[slot]   2 at +0x18: 88 60 9A 49 01 00 00 00 F7 19 00 00   u32: 0x499a6088 1 6647
+[slot]   3 at +0x24: 2E 1D F6 6C 01 00 00 00 F8 19 00 00   u32: 0x6cf61d2e 1 6648
+[slot]   4 at +0x30: D4 A1 A6 6A 01 00 00 00 00 00 00 00   u32: 0x6aa6a1d4 1 0
+[slot]   5 at +0x3c: 01 A9 4B 53 01 00 00 00 00 00 00 00   u32: 0x534ba901 1 0
+[slot]   6 at +0x48: 53 48 62 3B 01 00 00 00 F9 19 00 00   u32: 0x3b624853 1 6649
+[slot]   1 of 8 slots are all zero
+[page] owner=1 page entity=6658 category=4
+[slot]   0 at +0x00: B8 94 B9 AC 4E 00 00 00 00 00 00 00   u32: 0xacb994b8 78 0
+[slot]   1 at +0x0c: DC 92 A7 41 24 22 00 00 00 00 00 00   u32: 0x41a792dc 8740 0
+[slot]   2 at +0x18: 1A 41 D6 01 0E 00 00 00 00 00 00 00   u32: 0x01d6411a 14 0
+[slot]   3 at +0x24: 4B 9C 7F 0B 14 00 00 00 00 00 00 00   u32: 0x0b7f9c4b 20 0
+[slot]   4 at +0x30: FB 57 BB 0B 09 21 00 00 00 00 00 00   u32: 0x0bbb57fb 8457 0
+[slot]   5 at +0x3c: A0 8B 66 25 A0 01 00 00 00 00 00 00   u32: 0x25668ba0 416 0
+[slot]   6 at +0x48: FA 50 23 46 B0 66 00 00 00 00 00 00   u32: 0x462350fa 26288 0
+[slot]   7 at +0x54: C3 D0 1B 4E 01 00 00 00 00 00 00 00   u32: 0x4e1bd0c3 1 0
+[page] owner=1 page entity=6659 category=4
+[slot]   0 at +0x00: BF 7D 18 5B 90 01 00 00 00 00 00 00   u32: 0x5b187dbf 400 0
+[slot]   1 at +0x0c: 92 EB F3 77 E8 9F 00 00 00 00 00 00   u32: 0x77f3eb92 40936 0
+[slot]   2 at +0x18: 2D 59 AE 81 08 00 00 00 00 00 00 00   u32: 0x81ae592d 8 0
+[slot]   3 at +0x24: 5B 52 E4 8D 01 00 00 00 00 00 00 00   u32: 0x8de4525b 1 0
+[slot]   4 at +0x30: CC 46 E5 99 39 00 00 00 00 00 00 00   u32: 0x99e546cc 57 0
+[slot]   5 at +0x3c: F7 5D 3A 9A A8 01 00 00 00 00 00 00   u32: 0x9a3a5df7 424 0
+[slot]   6 at +0x48: 51 6C 2B AB 75 00 00 00 00 00 00 00   u32: 0xab2b6c51 117 0
+[slot]   7 at +0x54: F6 6B 50 BA 01 00 00 00 00 00 00 00   u32: 0xba506bf6 1 0
+[page] owner=1 page entity=6660 category=4
+[slot]   0 at +0x00: 5B AE F8 11 01 00 00 00 FB 19 00 00   u32: 0x11f8ae5b 1 6651
+[slot]   1 at +0x0c: B9 29 37 9F 01 00 00 00 FC 19 00 00   u32: 0x9f3729b9 1 6652
+[slot]   2 at +0x18: 6A 88 EF 75 01 00 00 00 FD 19 00 00   u32: 0x75ef886a 1 6653
+[slot]   3 at +0x24: 9F 76 BB 81 01 00 00 00 FE 19 00 00   u32: 0x81bb769f 1 6654
+[slot]   4 at +0x30: E6 B0 5D 19 01 00 00 00 00 00 00 00   u32: 0x195db0e6 1 0
+[slot]   5 at +0x3c: 0C 5C E8 95 01 00 00 00 FF 19 00 00   u32: 0x95e85c0c 1 6655
+[slot]   6 at +0x48: 35 93 63 E6 01 00 00 00 00 1A 00 00   u32: 0xe6639335 1 6656
+[slot]   7 at +0x54: 93 66 A1 31 94 10 00 00 00 00 00 00   u32: 0x31a16693 4244 0
+[page] owner=1 page entity=6661 category=4
+[slot]   0 at +0x00: A4 D7 89 E5 01 00 00 00 01 1A 00 00   u32: 0xe589d7a4 1 6657
+[slot]   1 at +0x0c: 04 FD A8 38 01 00 00 00 00 00 00 00   u32: 0x38a8fd04 1 0
+[slot]   2 at +0x18: 0C 28 0C 65 07 00 00 00 00 00 00 00   u32: 0x650c280c 7 0
+[slot]   4 at +0x30: F1 E9 A0 FA 0D 00 00 00 00 00 00 00   u32: 0xfaa0e9f1 13 0
+[slot]   4 of 8 slots are all zero
+[page] owner=1 page entity=6662 category=4
+[slot]   0 at +0x00: 04 E6 F2 C6 C9 69 00 00 00 00 00 00   u32: 0xc6f2e604 27081 0
+[slot]   1 at +0x0c: 2A 9D 82 C9 FF FF 00 00 00 00 00 00   u32: 0xc9829d2a 65535 0
+[slot]   2 at +0x18: 2A 9D 82 C9 FF FF 00 00 00 00 00 00   u32: 0xc9829d2a 65535 0
+[slot]   3 at +0x24: 2A 9D 82 C9 8C F7 00 00 00 00 00 00   u32: 0xc9829d2a 63372 0
+[slot]   4 at +0x30: 4E 1E 45 CE 02 00 00 00 00 00 00 00   u32: 0xce451e4e 2 0
+[slot]   5 at +0x3c: E6 20 CB D0 CB 04 00 00 00 00 00 00   u32: 0xd0cb20e6 1227 0
+[slot]   6 at +0x48: 68 9B CE 77 01 00 00 00 00 00 00 00   u32: 0x77ce9b68 1 0
+[slot]   7 at +0x54: 56 AE AB A9 01 00 00 00 00 00 00 00   u32: 0xa9abae56 1 0
+[page] owner=1 page entity=6649 category=5
+[slot]   2 at +0x18: 32 55 F4 B0 05 00 00 00 00 00 00 00   u32: 0xb0f45532 5 0
+[slot]   3 at +0x24: 2F 3C A4 25 77 42 00 00 00 00 00 00   u32: 0x25a43c2f 17015 0
+[slot]   4 at +0x30: D5 F1 0C 2B D1 31 00 00 00 00 00 00   u32: 0x2b0cf1d5 12753 0   <- Wood Logs id
+[slot]   5 at +0x3c: A4 64 4C 33 89 03 00 00 00 00 00 00   u32: 0x334c64a4 905 0
+[slot]   6 at +0x48: A7 39 AA 3A 2A 00 00 00 00 00 00 00   u32: 0x3aaa39a7 42 0
+[slot]   7 at +0x54: 03 54 BB 4E A0 02 00 00 00 00 00 00   u32: 0x4ebb5403 672 0
+[slot]   2 of 8 slots are all zero
+[page] owner=1 page entity=6666 category=3: all 8 slots zero
+[count] owner=1: 1 Wood Logs slot(s), but no slot offset holds 7 there and 3 in another of its 57 used slots
+[name] owner=1 component type=129 string id=9828245967645426371 text=Philotes
+[name] owner=6649: none of its 3 component values is a custom string id (no custom name, or not in the store)
+[hit] registry=0x3006c095ec0 entity=6649 component type=276 data=0x3007fd252c0: Wood Logs id at +0x30 (start of a 12-byte slot)
+[hit]   first 96 bytes: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 2F 3C A4 25 77 42 00 00 00 00 00 00 D5 F1 0C 2B D1 31 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+[owner] entity=6649 InventorySetup component type=279 links (entity:category): 6649:cat4 6663:cat4 6664:cat4 6665:cat4
+[owner]   setup bytes: F9 19 00 00 07 1A 00 00 08 1A 00 00 09 1A 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 04 04 04 00 00 00 00 00 00 00 00 00 00 00 00 00 20 20 01
+[page] owner=6649 page entity=6649 category=4
+[slot]   3 at +0x24: 2F 3C A4 25 77 42 00 00 00 00 00 00   u32: 0x25a43c2f 17015 0
+[slot]   4 at +0x30: D5 F1 0C 2B D1 31 00 00 00 00 00 00   u32: 0x2b0cf1d5 12753 0   <- Wood Logs id
+[slot]   6 of 8 slots are all zero
+[page] owner=6649 page entity=6663 category=4: all 8 slots zero
+[page] owner=6649 page entity=6664 category=4: all 8 slots zero
+[page] owner=6649 page entity=6665 category=4: all 8 slots zero
+[count] owner=6649: 1 Wood Logs slot(s), but no slot offset holds 7 there and 3 in another of its 2 used slots
+[owner] entity=1 (player) InventorySetup component type=279 links (entity:category): 1:cat2 6650:cat2 6658:cat4 6659:cat4 6660:cat4 6661:cat4 6662:cat4 6649:cat5 6666:cat3
+[owner]   setup bytes: 01 00 00 00 FA 19 00 00 02 1A 00 00 03 1A 00 00 04 1A 00 00 05 1A 00 00 06 1A 00 00 F9 19 00 00 0A 1A 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 02 04 04 04 04 04 05 03 00 00 00 00 00 00 00 01 28 28 01
+[page] owner=1 page entity=1 category=2
+[slot]   0 at +0x00: 6A 62 B9 19 01 00 00 00 ED 19 00 00   u32: 0x19b9626a 1 6637
+[slot]   1 at +0x0c: C7 74 43 E4 01 00 00 00 EE 19 00 00   u32: 0xe44374c7 1 6638
+[slot]   2 at +0x18: 8E 57 75 FE 01 00 00 00 EF 19 00 00   u32: 0xfe75578e 1 6639
+[slot]   3 at +0x24: 1D 3E 4F A5 01 00 00 00 F0 19 00 00   u32: 0xa54f3e1d 1 6640
+[slot]   4 at +0x30: 0E 76 62 7B 01 00 00 00 F1 19 00 00   u32: 0x7b62760e 1 6641
+[slot]   5 at +0x3c: AE 42 B5 0E 01 00 00 00 F2 19 00 00   u32: 0x0eb542ae 1 6642
+[slot]   6 at +0x48: BC A8 92 F8 01 00 00 00 F3 19 00 00   u32: 0xf892a8bc 1 6643
+[slot]   7 at +0x54: 2D FC EF FF 01 00 00 00 F4 19 00 00   u32: 0xffeffc2d 1 6644
+[page] owner=1 page entity=6650 category=2
+[slot]   0 at +0x00: 66 BF C3 E7 01 00 00 00 F5 19 00 00   u32: 0xe7c3bf66 1 6645
+[slot]   1 at +0x0c: 16 2E 12 52 01 00 00 00 F6 19 00 00   u32: 0x52122e16 1 6646
+[slot]   2 at +0x18: 88 60 9A 49 01 00 00 00 F7 19 00 00   u32: 0x499a6088 1 6647
+[slot]   3 at +0x24: 2E 1D F6 6C 01 00 00 00 F8 19 00 00   u32: 0x6cf61d2e 1 6648
+[slot]   4 at +0x30: D4 A1 A6 6A 01 00 00 00 00 00 00 00   u32: 0x6aa6a1d4 1 0
+[slot]   5 at +0x3c: 01 A9 4B 53 01 00 00 00 00 00 00 00   u32: 0x534ba901 1 0
+[slot]   6 at +0x48: 53 48 62 3B 01 00 00 00 F9 19 00 00   u32: 0x3b624853 1 6649
+[slot]   1 of 8 slots are all zero
+[page] owner=1 page entity=6658 category=4
+[slot]   0 at +0x00: B8 94 B9 AC 4E 00 00 00 00 00 00 00   u32: 0xacb994b8 78 0
+[slot]   1 at +0x0c: DC 92 A7 41 24 22 00 00 00 00 00 00   u32: 0x41a792dc 8740 0
+[slot]   2 at +0x18: 1A 41 D6 01 0E 00 00 00 00 00 00 00   u32: 0x01d6411a 14 0
+[slot]   3 at +0x24: 4B 9C 7F 0B 14 00 00 00 00 00 00 00   u32: 0x0b7f9c4b 20 0
+[slot]   4 at +0x30: FB 57 BB 0B 09 21 00 00 00 00 00 00   u32: 0x0bbb57fb 8457 0
+[slot]   5 at +0x3c: A0 8B 66 25 A0 01 00 00 00 00 00 00   u32: 0x25668ba0 416 0
+[slot]   6 at +0x48: FA 50 23 46 B0 66 00 00 00 00 00 00   u32: 0x462350fa 26288 0
+[slot]   7 at +0x54: C3 D0 1B 4E 01 00 00 00 00 00 00 00   u32: 0x4e1bd0c3 1 0
+[page] owner=1 page entity=6659 category=4
+[slot]   0 at +0x00: BF 7D 18 5B 90 01 00 00 00 00 00 00   u32: 0x5b187dbf 400 0
+[slot]   1 at +0x0c: 92 EB F3 77 E8 9F 00 00 00 00 00 00   u32: 0x77f3eb92 40936 0
+[slot]   2 at +0x18: 2D 59 AE 81 08 00 00 00 00 00 00 00   u32: 0x81ae592d 8 0
+[slot]   3 at +0x24: 5B 52 E4 8D 01 00 00 00 00 00 00 00   u32: 0x8de4525b 1 0
+[slot]   4 at +0x30: CC 46 E5 99 39 00 00 00 00 00 00 00   u32: 0x99e546cc 57 0
+[slot]   5 at +0x3c: F7 5D 3A 9A A8 01 00 00 00 00 00 00   u32: 0x9a3a5df7 424 0
+[slot]   6 at +0x48: 51 6C 2B AB 75 00 00 00 00 00 00 00   u32: 0xab2b6c51 117 0
+[slot]   7 at +0x54: F6 6B 50 BA 01 00 00 00 00 00 00 00   u32: 0xba506bf6 1 0
+[page] owner=1 page entity=6660 category=4
+[slot]   0 at +0x00: 5B AE F8 11 01 00 00 00 FB 19 00 00   u32: 0x11f8ae5b 1 6651
+[slot]   1 at +0x0c: B9 29 37 9F 01 00 00 00 FC 19 00 00   u32: 0x9f3729b9 1 6652
+[slot]   2 at +0x18: 6A 88 EF 75 01 00 00 00 FD 19 00 00   u32: 0x75ef886a 1 6653
+[slot]   3 at +0x24: 9F 76 BB 81 01 00 00 00 FE 19 00 00   u32: 0x81bb769f 1 6654
+[slot]   4 at +0x30: E6 B0 5D 19 01 00 00 00 00 00 00 00   u32: 0x195db0e6 1 0
+[slot]   5 at +0x3c: 0C 5C E8 95 01 00 00 00 FF 19 00 00   u32: 0x95e85c0c 1 6655
+[slot]   6 at +0x48: 35 93 63 E6 01 00 00 00 00 1A 00 00   u32: 0xe6639335 1 6656
+[slot]   7 at +0x54: 93 66 A1 31 94 10 00 00 00 00 00 00   u32: 0x31a16693 4244 0
+[page] owner=1 page entity=6661 category=4
+[slot]   0 at +0x00: A4 D7 89 E5 01 00 00 00 01 1A 00 00   u32: 0xe589d7a4 1 6657
+[slot]   1 at +0x0c: 04 FD A8 38 01 00 00 00 00 00 00 00   u32: 0x38a8fd04 1 0
+[slot]   2 at +0x18: 0C 28 0C 65 07 00 00 00 00 00 00 00   u32: 0x650c280c 7 0
+[slot]   4 at +0x30: F1 E9 A0 FA 0D 00 00 00 00 00 00 00   u32: 0xfaa0e9f1 13 0
+[slot]   4 of 8 slots are all zero
+[page] owner=1 page entity=6662 category=4
+[slot]   0 at +0x00: 04 E6 F2 C6 C9 69 00 00 00 00 00 00   u32: 0xc6f2e604 27081 0
+[slot]   1 at +0x0c: 2A 9D 82 C9 FF FF 00 00 00 00 00 00   u32: 0xc9829d2a 65535 0
+[slot]   2 at +0x18: 2A 9D 82 C9 FF FF 00 00 00 00 00 00   u32: 0xc9829d2a 65535 0
+[slot]   3 at +0x24: 2A 9D 82 C9 8C F7 00 00 00 00 00 00   u32: 0xc9829d2a 63372 0
+[slot]   4 at +0x30: 4E 1E 45 CE 02 00 00 00 00 00 00 00   u32: 0xce451e4e 2 0
+[slot]   5 at +0x3c: E6 20 CB D0 CB 04 00 00 00 00 00 00   u32: 0xd0cb20e6 1227 0
+[slot]   6 at +0x48: 68 9B CE 77 01 00 00 00 00 00 00 00   u32: 0x77ce9b68 1 0
+[slot]   7 at +0x54: 56 AE AB A9 01 00 00 00 00 00 00 00   u32: 0xa9abae56 1 0
+[page] owner=1 page entity=6649 category=5
+[slot]   3 at +0x24: 2F 3C A4 25 77 42 00 00 00 00 00 00   u32: 0x25a43c2f 17015 0
+[slot]   4 at +0x30: D5 F1 0C 2B D1 31 00 00 00 00 00 00   u32: 0x2b0cf1d5 12753 0   <- Wood Logs id
+[slot]   6 of 8 slots are all zero
+[page] owner=1 page entity=6666 category=3: all 8 slots zero
+[count] owner=1: 1 Wood Logs slot(s), but no slot offset holds 7 there and 3 in another of its 53 used slots
+[name] owner=1 component type=129 string id=9828245967645426371 text=Philotes
+[name] owner=6649: none of its 3 component values is a custom string id (no custom name, or not in the store)
+[live] callbacks=12544 (+601) viewinit calls=9731 registries=2 scans=16 inventory type=276 faults recovered=0
+[live] callbacks=13145 (+601) viewinit calls=10933 registries=2 scans=18 inventory type=276 faults recovered=0
+[hit] registry=0x3006c095ec0 entity=6649 component type=276 data=0x3007fd252c0: Wood Logs id at +0x30 (start of a 12-byte slot)
+[hit]   first 96 bytes: 86 E4 93 28 01 00 00 00 0D 04 00 00 EC 5B D8 FE 01 00 00 00 0E 04 00 00 70 D3 F4 65 01 00 00 00 0F 04 00 00 2F 3C A4 25 77 42 00 00 00 00 00 00 D5 F1 0C 2B D1 31 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+[owner] entity=6649 InventorySetup component type=279 links (entity:category): 6649:cat4 6663:cat4 6664:cat4 6665:cat4
+[owner]   setup bytes: F9 19 00 00 07 1A 00 00 08 1A 00 00 09 1A 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 04 04 04 00 00 00 00 00 00 00 00 00 00 00 00 00 20 20 01
+[page] owner=6649 page entity=6649 category=4
+[slot]   0 at +0x00: 86 E4 93 28 01 00 00 00 0D 04 00 00   u32: 0x2893e486 1 1037
+[slot]   1 at +0x0c: EC 5B D8 FE 01 00 00 00 0E 04 00 00   u32: 0xfed85bec 1 1038
+[slot]   2 at +0x18: 70 D3 F4 65 01 00 00 00 0F 04 00 00   u32: 0x65f4d370 1 1039
+[slot]   3 at +0x24: 2F 3C A4 25 77 42 00 00 00 00 00 00   u32: 0x25a43c2f 17015 0
+[slot]   4 at +0x30: D5 F1 0C 2B D1 31 00 00 00 00 00 00   u32: 0x2b0cf1d5 12753 0   <- Wood Logs id
+[slot]   3 of 8 slots are all zero
+[page] owner=6649 page entity=6663 category=4: all 8 slots zero
+[page] owner=6649 page entity=6664 category=4: all 8 slots zero
+[page] owner=6649 page entity=6665 category=4: all 8 slots zero
+[count] owner=6649: 1 Wood Logs slot(s), but no slot offset holds 7 there and 3 in another of its 5 used slots
+[owner] entity=1 (player) InventorySetup component type=279 links (entity:category): 1:cat2 6650:cat2 6658:cat4 6659:cat4 6660:cat4 6661:cat4 6662:cat4 6649:cat5 6666:cat3
+[owner]   setup bytes: 01 00 00 00 FA 19 00 00 02 1A 00 00 03 1A 00 00 04 1A 00 00 05 1A 00 00 06 1A 00 00 F9 19 00 00 0A 1A 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 02 04 04 04 04 04 05 03 00 00 00 00 00 00 00 01 28 28 01
+[page] owner=1 page entity=1 category=2
+[slot]   0 at +0x00: 6A 62 B9 19 01 00 00 00 ED 19 00 00   u32: 0x19b9626a 1 6637
+[slot]   1 at +0x0c: C7 74 43 E4 01 00 00 00 EE 19 00 00   u32: 0xe44374c7 1 6638
+[slot]   2 at +0x18: 8E 57 75 FE 01 00 00 00 EF 19 00 00   u32: 0xfe75578e 1 6639
+[slot]   3 at +0x24: 1D 3E 4F A5 01 00 00 00 F0 19 00 00   u32: 0xa54f3e1d 1 6640
+[slot]   4 at +0x30: 0E 76 62 7B 01 00 00 00 F1 19 00 00   u32: 0x7b62760e 1 6641
+[slot]   5 at +0x3c: AE 42 B5 0E 01 00 00 00 F2 19 00 00   u32: 0x0eb542ae 1 6642
+[slot]   6 at +0x48: BC A8 92 F8 01 00 00 00 F3 19 00 00   u32: 0xf892a8bc 1 6643
+[slot]   7 at +0x54: 2D FC EF FF 01 00 00 00 F4 19 00 00   u32: 0xffeffc2d 1 6644
+[page] owner=1 page entity=6650 category=2
+[slot]   0 at +0x00: 66 BF C3 E7 01 00 00 00 F5 19 00 00   u32: 0xe7c3bf66 1 6645
+[slot]   1 at +0x0c: 16 2E 12 52 01 00 00 00 F6 19 00 00   u32: 0x52122e16 1 6646
+[slot]   2 at +0x18: 88 60 9A 49 01 00 00 00 F7 19 00 00   u32: 0x499a6088 1 6647
+[slot]   3 at +0x24: 2E 1D F6 6C 01 00 00 00 F8 19 00 00   u32: 0x6cf61d2e 1 6648
+[slot]   4 at +0x30: D4 A1 A6 6A 01 00 00 00 00 00 00 00   u32: 0x6aa6a1d4 1 0
+[slot]   5 at +0x3c: 01 A9 4B 53 01 00 00 00 00 00 00 00   u32: 0x534ba901 1 0
+[slot]   6 at +0x48: 53 48 62 3B 01 00 00 00 F9 19 00 00   u32: 0x3b624853 1 6649
+[slot]   1 of 8 slots are all zero
+[page] owner=1 page entity=6658 category=4
+[slot]   0 at +0x00: B8 94 B9 AC 4E 00 00 00 00 00 00 00   u32: 0xacb994b8 78 0
+[slot]   1 at +0x0c: DC 92 A7 41 24 22 00 00 00 00 00 00   u32: 0x41a792dc 8740 0
+[slot]   2 at +0x18: 1A 41 D6 01 0E 00 00 00 00 00 00 00   u32: 0x01d6411a 14 0
+[slot]   3 at +0x24: 4B 9C 7F 0B 14 00 00 00 00 00 00 00   u32: 0x0b7f9c4b 20 0
+[slot]   4 at +0x30: FB 57 BB 0B 09 21 00 00 00 00 00 00   u32: 0x0bbb57fb 8457 0
+[slot]   5 at +0x3c: A0 8B 66 25 A0 01 00 00 00 00 00 00   u32: 0x25668ba0 416 0
+[slot]   6 at +0x48: FA 50 23 46 B0 66 00 00 00 00 00 00   u32: 0x462350fa 26288 0
+[slot]   7 at +0x54: C3 D0 1B 4E 01 00 00 00 00 00 00 00   u32: 0x4e1bd0c3 1 0
+[page] owner=1 page entity=6659 category=4
+[slot]   0 at +0x00: BF 7D 18 5B 90 01 00 00 00 00 00 00   u32: 0x5b187dbf 400 0
+[slot]   1 at +0x0c: 92 EB F3 77 E8 9F 00 00 00 00 00 00   u32: 0x77f3eb92 40936 0
+[slot]   2 at +0x18: 2D 59 AE 81 08 00 00 00 00 00 00 00   u32: 0x81ae592d 8 0
+[slot]   3 at +0x24: 5B 52 E4 8D 01 00 00 00 00 00 00 00   u32: 0x8de4525b 1 0
+[slot]   4 at +0x30: CC 46 E5 99 39 00 00 00 00 00 00 00   u32: 0x99e546cc 57 0
+[slot]   5 at +0x3c: F7 5D 3A 9A A8 01 00 00 00 00 00 00   u32: 0x9a3a5df7 424 0
+[slot]   6 at +0x48: 51 6C 2B AB 75 00 00 00 00 00 00 00   u32: 0xab2b6c51 117 0
+[slot]   7 at +0x54: F6 6B 50 BA 01 00 00 00 00 00 00 00   u32: 0xba506bf6 1 0
+[page] owner=1 page entity=6660 category=4
+[slot]   0 at +0x00: 5B AE F8 11 01 00 00 00 FB 19 00 00   u32: 0x11f8ae5b 1 6651
+[slot]   1 at +0x0c: B9 29 37 9F 01 00 00 00 FC 19 00 00   u32: 0x9f3729b9 1 6652
+[slot]   2 at +0x18: 6A 88 EF 75 01 00 00 00 FD 19 00 00   u32: 0x75ef886a 1 6653
+[slot]   3 at +0x24: 9F 76 BB 81 01 00 00 00 FE 19 00 00   u32: 0x81bb769f 1 6654
+[slot]   4 at +0x30: E6 B0 5D 19 01 00 00 00 00 00 00 00   u32: 0x195db0e6 1 0
+[slot]   5 at +0x3c: 0C 5C E8 95 01 00 00 00 FF 19 00 00   u32: 0x95e85c0c 1 6655
+[slot]   6 at +0x48: 35 93 63 E6 01 00 00 00 00 1A 00 00   u32: 0xe6639335 1 6656
+[slot]   7 at +0x54: 93 66 A1 31 94 10 00 00 00 00 00 00   u32: 0x31a16693 4244 0
+[page] owner=1 page entity=6661 category=4
+[slot]   0 at +0x00: A4 D7 89 E5 01 00 00 00 01 1A 00 00   u32: 0xe589d7a4 1 6657
+[slot]   1 at +0x0c: 04 FD A8 38 01 00 00 00 00 00 00 00   u32: 0x38a8fd04 1 0
+[slot]   2 at +0x18: 0C 28 0C 65 07 00 00 00 00 00 00 00   u32: 0x650c280c 7 0
+[slot]   4 at +0x30: F1 E9 A0 FA 0D 00 00 00 00 00 00 00   u32: 0xfaa0e9f1 13 0
+[slot]   4 of 8 slots are all zero
+[page] owner=1 page entity=6662 category=4
+[slot]   0 at +0x00: 04 E6 F2 C6 C9 69 00 00 00 00 00 00   u32: 0xc6f2e604 27081 0
+[slot]   1 at +0x0c: 2A 9D 82 C9 FF FF 00 00 00 00 00 00   u32: 0xc9829d2a 65535 0
+[slot]   2 at +0x18: 2A 9D 82 C9 FF FF 00 00 00 00 00 00   u32: 0xc9829d2a 65535 0
+[slot]   3 at +0x24: 2A 9D 82 C9 8C F7 00 00 00 00 00 00   u32: 0xc9829d2a 63372 0
+[slot]   4 at +0x30: 4E 1E 45 CE 02 00 00 00 00 00 00 00   u32: 0xce451e4e 2 0
+[slot]   5 at +0x3c: E6 20 CB D0 CB 04 00 00 00 00 00 00   u32: 0xd0cb20e6 1227 0
+[slot]   6 at +0x48: 68 9B CE 77 01 00 00 00 00 00 00 00   u32: 0x77ce9b68 1 0
+[slot]   7 at +0x54: 56 AE AB A9 01 00 00 00 00 00 00 00   u32: 0xa9abae56 1 0
+[page] owner=1 page entity=6649 category=5
+[slot]   0 at +0x00: 86 E4 93 28 01 00 00 00 0D 04 00 00   u32: 0x2893e486 1 1037
+[slot]   1 at +0x0c: EC 5B D8 FE 01 00 00 00 0E 04 00 00   u32: 0xfed85bec 1 1038
+[slot]   2 at +0x18: 70 D3 F4 65 01 00 00 00 0F 04 00 00   u32: 0x65f4d370 1 1039
+[slot]   3 at +0x24: 2F 3C A4 25 77 42 00 00 00 00 00 00   u32: 0x25a43c2f 17015 0
+[slot]   4 at +0x30: D5 F1 0C 2B D1 31 00 00 00 00 00 00   u32: 0x2b0cf1d5 12753 0   <- Wood Logs id
+[slot]   3 of 8 slots are all zero
+[page] owner=1 page entity=6666 category=3: all 8 slots zero
+[count] owner=1: 1 Wood Logs slot(s), but no slot offset holds 7 there and 3 in another of its 56 used slots
+[name] owner=1 component type=129 string id=9828245967645426371 text=Philotes
+[name] owner=6649: none of its 3 component values is a custom string id (no custom name, or not in the store)
+[live] callbacks=13746 (+601) viewinit calls=12133 registries=2 scans=20 inventory type=276 faults recovered=0
+[live] callbacks=14346 (+600) viewinit calls=13335 registries=2 scans=21 inventory type=276 faults recovered=0
+[hit] registry=0x3006c095ec0 entity=6649 component type=276 data=0x3007fd252c0: Wood Logs id at +0x30 (start of a 12-byte slot)
+[hit]   first 96 bytes: 86 E4 93 28 01 00 00 00 0D 04 00 00 EC 5B D8 FE 01 00 00 00 0E 04 00 00 70 D3 F4 65 01 00 00 00 0F 04 00 00 2F 3C A4 25 77 42 00 00 00 00 00 00 D5 F1 0C 2B CA 31 00 00 00 00 00 00 D5 F1 0C 2B 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+[owner] entity=6649 InventorySetup component type=279 links (entity:category): 6649:cat4 6663:cat4 6664:cat4 6665:cat4
+[owner]   setup bytes: F9 19 00 00 07 1A 00 00 08 1A 00 00 09 1A 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 04 04 04 00 00 00 00 00 00 00 00 00 00 00 00 00 20 20 01
+[page] owner=6649 page entity=6649 category=4
+[slot]   0 at +0x00: 86 E4 93 28 01 00 00 00 0D 04 00 00   u32: 0x2893e486 1 1037
+[slot]   1 at +0x0c: EC 5B D8 FE 01 00 00 00 0E 04 00 00   u32: 0xfed85bec 1 1038
+[slot]   2 at +0x18: 70 D3 F4 65 01 00 00 00 0F 04 00 00   u32: 0x65f4d370 1 1039
+[slot]   3 at +0x24: 2F 3C A4 25 77 42 00 00 00 00 00 00   u32: 0x25a43c2f 17015 0
+[slot]   4 at +0x30: D5 F1 0C 2B CA 31 00 00 00 00 00 00   u32: 0x2b0cf1d5 12746 0   <- Wood Logs id
+[slot]   5 at +0x3c: D5 F1 0C 2B 07 00 00 00 00 00 00 00   u32: 0x2b0cf1d5 7 0   <- Wood Logs id
+[slot]   2 of 8 slots are all zero
+[page] owner=6649 page entity=6663 category=4: all 8 slots zero
+[page] owner=6649 page entity=6664 category=4: all 8 slots zero
+[page] owner=6649 page entity=6665 category=4: all 8 slots zero
+[count] owner=6649: 2 Wood Logs slot(s), but no slot offset holds 7 there and 3 in another of its 6 used slots
+[owner] entity=1 (player) InventorySetup component type=279 links (entity:category): 1:cat2 6650:cat2 6658:cat4 6659:cat4 6660:cat4 6661:cat4 6662:cat4 6649:cat5 6666:cat3
+[owner]   setup bytes: 01 00 00 00 FA 19 00 00 02 1A 00 00 03 1A 00 00 04 1A 00 00 05 1A 00 00 06 1A 00 00 F9 19 00 00 0A 1A 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 02 04 04 04 04 04 05 03 00 00 00 00 00 00 00 01 28 28 01
+[page] owner=1 page entity=1 category=2
+[slot]   0 at +0x00: 6A 62 B9 19 01 00 00 00 ED 19 00 00   u32: 0x19b9626a 1 6637
+[slot]   1 at +0x0c: C7 74 43 E4 01 00 00 00 EE 19 00 00   u32: 0xe44374c7 1 6638
+[slot]   2 at +0x18: 8E 57 75 FE 01 00 00 00 EF 19 00 00   u32: 0xfe75578e 1 6639
+[slot]   3 at +0x24: 1D 3E 4F A5 01 00 00 00 F0 19 00 00   u32: 0xa54f3e1d 1 6640
+[slot]   4 at +0x30: 0E 76 62 7B 01 00 00 00 F1 19 00 00   u32: 0x7b62760e 1 6641
+[slot]   5 at +0x3c: AE 42 B5 0E 01 00 00 00 F2 19 00 00   u32: 0x0eb542ae 1 6642
+[slot]   6 at +0x48: BC A8 92 F8 01 00 00 00 F3 19 00 00   u32: 0xf892a8bc 1 6643
+[slot]   7 at +0x54: 2D FC EF FF 01 00 00 00 F4 19 00 00   u32: 0xffeffc2d 1 6644
+[page] owner=1 page entity=6650 category=2
+[slot]   0 at +0x00: 66 BF C3 E7 01 00 00 00 F5 19 00 00   u32: 0xe7c3bf66 1 6645
+[slot]   1 at +0x0c: 16 2E 12 52 01 00 00 00 F6 19 00 00   u32: 0x52122e16 1 6646
+[slot]   2 at +0x18: 88 60 9A 49 01 00 00 00 F7 19 00 00   u32: 0x499a6088 1 6647
+[slot]   3 at +0x24: 2E 1D F6 6C 01 00 00 00 F8 19 00 00   u32: 0x6cf61d2e 1 6648
+[slot]   4 at +0x30: D4 A1 A6 6A 01 00 00 00 00 00 00 00   u32: 0x6aa6a1d4 1 0
+[slot]   5 at +0x3c: 01 A9 4B 53 01 00 00 00 00 00 00 00   u32: 0x534ba901 1 0
+[slot]   6 at +0x48: 53 48 62 3B 01 00 00 00 F9 19 00 00   u32: 0x3b624853 1 6649
+[slot]   1 of 8 slots are all zero
+[page] owner=1 page entity=6658 category=4
+[slot]   0 at +0x00: B8 94 B9 AC 4E 00 00 00 00 00 00 00   u32: 0xacb994b8 78 0
+[slot]   1 at +0x0c: DC 92 A7 41 24 22 00 00 00 00 00 00   u32: 0x41a792dc 8740 0
+[slot]   2 at +0x18: 1A 41 D6 01 0E 00 00 00 00 00 00 00   u32: 0x01d6411a 14 0
+[slot]   3 at +0x24: 4B 9C 7F 0B 14 00 00 00 00 00 00 00   u32: 0x0b7f9c4b 20 0
+[slot]   4 at +0x30: FB 57 BB 0B 09 21 00 00 00 00 00 00   u32: 0x0bbb57fb 8457 0
+[slot]   5 at +0x3c: A0 8B 66 25 A0 01 00 00 00 00 00 00   u32: 0x25668ba0 416 0
+[slot]   6 at +0x48: FA 50 23 46 B0 66 00 00 00 00 00 00   u32: 0x462350fa 26288 0
+[slot]   7 at +0x54: C3 D0 1B 4E 01 00 00 00 00 00 00 00   u32: 0x4e1bd0c3 1 0
+[page] owner=1 page entity=6659 category=4
+[slot]   0 at +0x00: BF 7D 18 5B 90 01 00 00 00 00 00 00   u32: 0x5b187dbf 400 0
+[slot]   1 at +0x0c: 92 EB F3 77 E8 9F 00 00 00 00 00 00   u32: 0x77f3eb92 40936 0
+[slot]   2 at +0x18: 2D 59 AE 81 08 00 00 00 00 00 00 00   u32: 0x81ae592d 8 0
+[slot]   3 at +0x24: 5B 52 E4 8D 01 00 00 00 00 00 00 00   u32: 0x8de4525b 1 0
+[slot]   4 at +0x30: CC 46 E5 99 39 00 00 00 00 00 00 00   u32: 0x99e546cc 57 0
+[slot]   5 at +0x3c: F7 5D 3A 9A A8 01 00 00 00 00 00 00   u32: 0x9a3a5df7 424 0
+[slot]   6 at +0x48: 51 6C 2B AB 75 00 00 00 00 00 00 00   u32: 0xab2b6c51 117 0
+[slot]   7 at +0x54: F6 6B 50 BA 01 00 00 00 00 00 00 00   u32: 0xba506bf6 1 0
+[page] owner=1 page entity=6660 category=4
+[slot]   0 at +0x00: 5B AE F8 11 01 00 00 00 FB 19 00 00   u32: 0x11f8ae5b 1 6651
+[slot]   1 at +0x0c: B9 29 37 9F 01 00 00 00 FC 19 00 00   u32: 0x9f3729b9 1 6652
+[slot]   2 at +0x18: 6A 88 EF 75 01 00 00 00 FD 19 00 00   u32: 0x75ef886a 1 6653
+[slot]   3 at +0x24: 9F 76 BB 81 01 00 00 00 FE 19 00 00   u32: 0x81bb769f 1 6654
+[slot]   4 at +0x30: E6 B0 5D 19 01 00 00 00 00 00 00 00   u32: 0x195db0e6 1 0
+[slot]   5 at +0x3c: 0C 5C E8 95 01 00 00 00 FF 19 00 00   u32: 0x95e85c0c 1 6655
+[slot]   6 at +0x48: 35 93 63 E6 01 00 00 00 00 1A 00 00   u32: 0xe6639335 1 6656
+[slot]   7 at +0x54: 93 66 A1 31 94 10 00 00 00 00 00 00   u32: 0x31a16693 4244 0
+[page] owner=1 page entity=6661 category=4
+[slot]   0 at +0x00: A4 D7 89 E5 01 00 00 00 01 1A 00 00   u32: 0xe589d7a4 1 6657
+[slot]   1 at +0x0c: 04 FD A8 38 01 00 00 00 00 00 00 00   u32: 0x38a8fd04 1 0
+[slot]   2 at +0x18: 0C 28 0C 65 07 00 00 00 00 00 00 00   u32: 0x650c280c 7 0
+[slot]   4 at +0x30: F1 E9 A0 FA 0D 00 00 00 00 00 00 00   u32: 0xfaa0e9f1 13 0
+[slot]   4 of 8 slots are all zero
+[page] owner=1 page entity=6662 category=4
+[slot]   0 at +0x00: 04 E6 F2 C6 C9 69 00 00 00 00 00 00   u32: 0xc6f2e604 27081 0
+[slot]   1 at +0x0c: 2A 9D 82 C9 FF FF 00 00 00 00 00 00   u32: 0xc9829d2a 65535 0
+[slot]   2 at +0x18: 2A 9D 82 C9 FF FF 00 00 00 00 00 00   u32: 0xc9829d2a 65535 0
+[slot]   3 at +0x24: 2A 9D 82 C9 8C F7 00 00 00 00 00 00   u32: 0xc9829d2a 63372 0
+[slot]   4 at +0x30: 4E 1E 45 CE 02 00 00 00 00 00 00 00   u32: 0xce451e4e 2 0
+[slot]   5 at +0x3c: E6 20 CB D0 CB 04 00 00 00 00 00 00   u32: 0xd0cb20e6 1227 0
+[slot]   6 at +0x48: 68 9B CE 77 01 00 00 00 00 00 00 00   u32: 0x77ce9b68 1 0
+[slot]   7 at +0x54: 56 AE AB A9 01 00 00 00 00 00 00 00   u32: 0xa9abae56 1 0
+[page] owner=1 page entity=6649 category=5
+[slot]   0 at +0x00: 86 E4 93 28 01 00 00 00 0D 04 00 00   u32: 0x2893e486 1 1037
+[slot]   1 at +0x0c: EC 5B D8 FE 01 00 00 00 0E 04 00 00   u32: 0xfed85bec 1 1038
+[slot]   2 at +0x18: 70 D3 F4 65 01 00 00 00 0F 04 00 00   u32: 0x65f4d370 1 1039
+[slot]   3 at +0x24: 2F 3C A4 25 77 42 00 00 00 00 00 00   u32: 0x25a43c2f 17015 0
+[slot]   4 at +0x30: D5 F1 0C 2B CA 31 00 00 00 00 00 00   u32: 0x2b0cf1d5 12746 0   <- Wood Logs id
+[slot]   5 at +0x3c: D5 F1 0C 2B 07 00 00 00 00 00 00 00   u32: 0x2b0cf1d5 7 0   <- Wood Logs id
+[slot]   2 of 8 slots are all zero
+[page] owner=1 page entity=6666 category=3: all 8 slots zero
+[count] owner=1: 2 Wood Logs slot(s), but no slot offset holds 7 there and 3 in another of its 57 used slots
+[name] owner=1 component type=129 string id=9828245967645426371 text=Philotes
+[name] owner=6649: none of its 3 component values is a custom string id (no custom name, or not in the store)
+[live] callbacks=14947 (+601) viewinit calls=14537 registries=2 scans=23 inventory type=276 faults recovered=0
+[hit] registry=0x3006c095ec0 entity=6649 component type=276 data=0x3007fd252c0: Wood Logs id at +0x30 (start of a 12-byte slot)
+[hit]   first 96 bytes: 86 E4 93 28 01 00 00 00 0D 04 00 00 EC 5B D8 FE 01 00 00 00 0E 04 00 00 70 D3 F4 65 01 00 00 00 0F 04 00 00 2F 3C A4 25 74 42 00 00 00 00 00 00 D5 F1 0C 2B CA 31 00 00 00 00 00 00 D5 F1 0C 2B 07 00 00 00 00 00 00 00 2F 3C A4 25 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+[owner] entity=6649 InventorySetup component type=279 links (entity:category): 6649:cat4 6663:cat4 6664:cat4 6665:cat4
+[owner]   setup bytes: F9 19 00 00 07 1A 00 00 08 1A 00 00 09 1A 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 04 04 04 00 00 00 00 00 00 00 00 00 00 00 00 00 20 20 01
+[page] owner=6649 page entity=6649 category=4
+[slot]   0 at +0x00: 86 E4 93 28 01 00 00 00 0D 04 00 00   u32: 0x2893e486 1 1037
+[slot]   1 at +0x0c: EC 5B D8 FE 01 00 00 00 0E 04 00 00   u32: 0xfed85bec 1 1038
+[slot]   2 at +0x18: 70 D3 F4 65 01 00 00 00 0F 04 00 00   u32: 0x65f4d370 1 1039
+[slot]   3 at +0x24: 2F 3C A4 25 74 42 00 00 00 00 00 00   u32: 0x25a43c2f 17012 0
+[slot]   4 at +0x30: D5 F1 0C 2B CA 31 00 00 00 00 00 00   u32: 0x2b0cf1d5 12746 0   <- Wood Logs id
+[slot]   5 at +0x3c: D5 F1 0C 2B 07 00 00 00 00 00 00 00   u32: 0x2b0cf1d5 7 0   <- Wood Logs id
+[slot]   6 at +0x48: 2F 3C A4 25 03 00 00 00 00 00 00 00   u32: 0x25a43c2f 3 0
+[slot]   1 of 8 slots are all zero
+[page] owner=6649 page entity=6663 category=4: all 8 slots zero
+[page] owner=6649 page entity=6664 category=4: all 8 slots zero
+[page] owner=6649 page entity=6665 category=4: all 8 slots zero
+[count] owner=6649: the Wood Logs slot (page 6649 slot 5) holds 7 and page 6649 slot 6 (item id 0x25a43c2f) holds 3 at slot offset +4 (4-byte)
+[count] RESULT owner=6649: the count is the u32 at slot offset +4, matching {u32 itemId, u32 count, u32 pide}; the u32 at +8 (pide) is 0 for Wood Logs and 0 for the other stack
+[owner] entity=1 (player) InventorySetup component type=279 links (entity:category): 1:cat2 6650:cat2 6658:cat4 6659:cat4 6660:cat4 6661:cat4 6662:cat4 6649:cat5 6666:cat3
+[owner]   setup bytes: 01 00 00 00 FA 19 00 00 02 1A 00 00 03 1A 00 00 04 1A 00 00 05 1A 00 00 06 1A 00 00 F9 19 00 00 0A 1A 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 02 04 04 04 04 04 05 03 00 00 00 00 00 00 00 01 28 28 01
+[page] owner=1 page entity=1 category=2
+[slot]   0 at +0x00: 6A 62 B9 19 01 00 00 00 ED 19 00 00   u32: 0x19b9626a 1 6637
+[slot]   1 at +0x0c: C7 74 43 E4 01 00 00 00 EE 19 00 00   u32: 0xe44374c7 1 6638
+[slot]   2 at +0x18: 8E 57 75 FE 01 00 00 00 EF 19 00 00   u32: 0xfe75578e 1 6639
+[slot]   3 at +0x24: 1D 3E 4F A5 01 00 00 00 F0 19 00 00   u32: 0xa54f3e1d 1 6640
+[slot]   4 at +0x30: 0E 76 62 7B 01 00 00 00 F1 19 00 00   u32: 0x7b62760e 1 6641
+[slot]   5 at +0x3c: AE 42 B5 0E 01 00 00 00 F2 19 00 00   u32: 0x0eb542ae 1 6642
+[slot]   6 at +0x48: BC A8 92 F8 01 00 00 00 F3 19 00 00   u32: 0xf892a8bc 1 6643
+[slot]   7 at +0x54: 2D FC EF FF 01 00 00 00 F4 19 00 00   u32: 0xffeffc2d 1 6644
+[page] owner=1 page entity=6650 category=2
+[slot]   0 at +0x00: 66 BF C3 E7 01 00 00 00 F5 19 00 00   u32: 0xe7c3bf66 1 6645
+[slot]   1 at +0x0c: 16 2E 12 52 01 00 00 00 F6 19 00 00   u32: 0x52122e16 1 6646
+[slot]   2 at +0x18: 88 60 9A 49 01 00 00 00 F7 19 00 00   u32: 0x499a6088 1 6647
+[slot]   3 at +0x24: 2E 1D F6 6C 01 00 00 00 F8 19 00 00   u32: 0x6cf61d2e 1 6648
+[slot]   4 at +0x30: D4 A1 A6 6A 01 00 00 00 00 00 00 00   u32: 0x6aa6a1d4 1 0
+[slot]   5 at +0x3c: 01 A9 4B 53 01 00 00 00 00 00 00 00   u32: 0x534ba901 1 0
+[slot]   6 at +0x48: 53 48 62 3B 01 00 00 00 F9 19 00 00   u32: 0x3b624853 1 6649
+[slot]   1 of 8 slots are all zero
+[page] owner=1 page entity=6658 category=4
+[slot]   0 at +0x00: B8 94 B9 AC 4E 00 00 00 00 00 00 00   u32: 0xacb994b8 78 0
+[slot]   1 at +0x0c: DC 92 A7 41 24 22 00 00 00 00 00 00   u32: 0x41a792dc 8740 0
+[slot]   2 at +0x18: 1A 41 D6 01 0E 00 00 00 00 00 00 00   u32: 0x01d6411a 14 0
+[slot]   3 at +0x24: 4B 9C 7F 0B 14 00 00 00 00 00 00 00   u32: 0x0b7f9c4b 20 0
+[slot]   4 at +0x30: FB 57 BB 0B 09 21 00 00 00 00 00 00   u32: 0x0bbb57fb 8457 0
+[slot]   5 at +0x3c: A0 8B 66 25 A0 01 00 00 00 00 00 00   u32: 0x25668ba0 416 0
+[slot]   6 at +0x48: FA 50 23 46 B0 66 00 00 00 00 00 00   u32: 0x462350fa 26288 0
+[slot]   7 at +0x54: C3 D0 1B 4E 01 00 00 00 00 00 00 00   u32: 0x4e1bd0c3 1 0
+[page] owner=1 page entity=6659 category=4
+[slot]   0 at +0x00: BF 7D 18 5B 90 01 00 00 00 00 00 00   u32: 0x5b187dbf 400 0
+[slot]   1 at +0x0c: 92 EB F3 77 E8 9F 00 00 00 00 00 00   u32: 0x77f3eb92 40936 0
+[slot]   2 at +0x18: 2D 59 AE 81 08 00 00 00 00 00 00 00   u32: 0x81ae592d 8 0
+[slot]   3 at +0x24: 5B 52 E4 8D 01 00 00 00 00 00 00 00   u32: 0x8de4525b 1 0
+[slot]   4 at +0x30: CC 46 E5 99 39 00 00 00 00 00 00 00   u32: 0x99e546cc 57 0
+[slot]   5 at +0x3c: F7 5D 3A 9A A8 01 00 00 00 00 00 00   u32: 0x9a3a5df7 424 0
+[slot]   6 at +0x48: 51 6C 2B AB 75 00 00 00 00 00 00 00   u32: 0xab2b6c51 117 0
+[slot]   7 at +0x54: F6 6B 50 BA 01 00 00 00 00 00 00 00   u32: 0xba506bf6 1 0
+[page] owner=1 page entity=6660 category=4
+[slot]   0 at +0x00: 5B AE F8 11 01 00 00 00 FB 19 00 00   u32: 0x11f8ae5b 1 6651
+[slot]   1 at +0x0c: B9 29 37 9F 01 00 00 00 FC 19 00 00   u32: 0x9f3729b9 1 6652
+[slot]   2 at +0x18: 6A 88 EF 75 01 00 00 00 FD 19 00 00   u32: 0x75ef886a 1 6653
+[slot]   3 at +0x24: 9F 76 BB 81 01 00 00 00 FE 19 00 00   u32: 0x81bb769f 1 6654
+[slot]   4 at +0x30: E6 B0 5D 19 01 00 00 00 00 00 00 00   u32: 0x195db0e6 1 0
+[slot]   5 at +0x3c: 0C 5C E8 95 01 00 00 00 FF 19 00 00   u32: 0x95e85c0c 1 6655
+[slot]   6 at +0x48: 35 93 63 E6 01 00 00 00 00 1A 00 00   u32: 0xe6639335 1 6656
+[slot]   7 at +0x54: 93 66 A1 31 94 10 00 00 00 00 00 00   u32: 0x31a16693 4244 0
+[page] owner=1 page entity=6661 category=4
+[slot]   0 at +0x00: A4 D7 89 E5 01 00 00 00 01 1A 00 00   u32: 0xe589d7a4 1 6657
+[slot]   1 at +0x0c: 04 FD A8 38 01 00 00 00 00 00 00 00   u32: 0x38a8fd04 1 0
+[slot]   2 at +0x18: 0C 28 0C 65 07 00 00 00 00 00 00 00   u32: 0x650c280c 7 0
+[slot]   4 at +0x30: F1 E9 A0 FA 0D 00 00 00 00 00 00 00   u32: 0xfaa0e9f1 13 0
+[slot]   4 of 8 slots are all zero
+[page] owner=1 page entity=6662 category=4
+[slot]   0 at +0x00: 04 E6 F2 C6 C9 69 00 00 00 00 00 00   u32: 0xc6f2e604 27081 0
+[slot]   1 at +0x0c: 2A 9D 82 C9 FF FF 00 00 00 00 00 00   u32: 0xc9829d2a 65535 0
+[slot]   2 at +0x18: 2A 9D 82 C9 FF FF 00 00 00 00 00 00   u32: 0xc9829d2a 65535 0
+[slot]   3 at +0x24: 2A 9D 82 C9 8C F7 00 00 00 00 00 00   u32: 0xc9829d2a 63372 0
+[slot]   4 at +0x30: 4E 1E 45 CE 02 00 00 00 00 00 00 00   u32: 0xce451e4e 2 0
+[slot]   5 at +0x3c: E6 20 CB D0 CB 04 00 00 00 00 00 00   u32: 0xd0cb20e6 1227 0
+[slot]   6 at +0x48: 68 9B CE 77 01 00 00 00 00 00 00 00   u32: 0x77ce9b68 1 0
+[slot]   7 at +0x54: 56 AE AB A9 01 00 00 00 00 00 00 00   u32: 0xa9abae56 1 0
+[page] owner=1 page entity=6649 category=5
+[slot]   0 at +0x00: 86 E4 93 28 01 00 00 00 0D 04 00 00   u32: 0x2893e486 1 1037
+[slot]   1 at +0x0c: EC 5B D8 FE 01 00 00 00 0E 04 00 00   u32: 0xfed85bec 1 1038
+[slot]   2 at +0x18: 70 D3 F4 65 01 00 00 00 0F 04 00 00   u32: 0x65f4d370 1 1039
+[slot]   3 at +0x24: 2F 3C A4 25 74 42 00 00 00 00 00 00   u32: 0x25a43c2f 17012 0
+[slot]   4 at +0x30: D5 F1 0C 2B CA 31 00 00 00 00 00 00   u32: 0x2b0cf1d5 12746 0   <- Wood Logs id
+[slot]   5 at +0x3c: D5 F1 0C 2B 07 00 00 00 00 00 00 00   u32: 0x2b0cf1d5 7 0   <- Wood Logs id
+[slot]   6 at +0x48: 2F 3C A4 25 03 00 00 00 00 00 00 00   u32: 0x25a43c2f 3 0
+[slot]   1 of 8 slots are all zero
+[page] owner=1 page entity=6666 category=3: all 8 slots zero
+[count] owner=1: the Wood Logs slot (page 6649 slot 5) holds 7 and page 6649 slot 6 (item id 0x25a43c2f) holds 3 at slot offset +4 (4-byte)
+[count] RESULT owner=1: the count is the u32 at slot offset +4, matching {u32 itemId, u32 count, u32 pide}; the u32 at +8 (pide) is 0 for Wood Logs and 0 for the other stack
+[name] owner=1 component type=129 string id=9828245967645426371 text=Philotes
+[name] owner=6649: none of its 3 component values is a custom string id (no custom name, or not in the store)
+[hit] registry=0x3006c095ec0 entity=1036 component type=276 data=0x3007fd7a700: Wood Logs id at +0x00 (start of a 12-byte slot)
+[hit]   first 96 bytes: D5 F1 0C 2B 07 00 00 00 00 00 00 00 2F 3C A4 25 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+[hit] registry=0x3006c095ec0 entity=6649 component type=276 data=0x3007fd252c0: Wood Logs id at +0x30 (start of a 12-byte slot)
+[hit]   first 96 bytes: 86 E4 93 28 01 00 00 00 0D 04 00 00 EC 5B D8 FE 01 00 00 00 0E 04 00 00 70 D3 F4 65 01 00 00 00 0F 04 00 00 2F 3C A4 25 74 42 00 00 00 00 00 00 D5 F1 0C 2B CA 31 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+[owner] entity=1036 InventorySetup component type=279 links (entity:category): 1036:cat4 1040:cat4 1041:cat4 1042:cat4 1043:cat4 1044:cat4 1045:cat4
+[owner]   setup bytes: 0C 04 00 00 10 04 00 00 11 04 00 00 12 04 00 00 13 04 00 00 14 04 00 00 15 04 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 04 04 04 04 04 04 00 00 00 00 00 00 00 00 00 0C 38 38 01
+[page] owner=1036 page entity=1036 category=4
+[slot]   0 at +0x00: D5 F1 0C 2B 07 00 00 00 00 00 00 00   u32: 0x2b0cf1d5 7 0   <- Wood Logs id
+[slot]   1 at +0x0c: 2F 3C A4 25 03 00 00 00 00 00 00 00   u32: 0x25a43c2f 3 0
+[slot]   6 of 8 slots are all zero
+[page] owner=1036 page entity=1040 category=4: all 8 slots zero
+[page] owner=1036 page entity=1041 category=4: all 8 slots zero
+[page] owner=1036 page entity=1042 category=4: all 8 slots zero
+[page] owner=1036 page entity=1043 category=4: all 8 slots zero
+[page] owner=1036 page entity=1044 category=4: all 8 slots zero
+[page] owner=1036 page entity=1045 category=4: all 8 slots zero
+[count] owner=1036: the Wood Logs slot (page 1036 slot 0) holds 7 and page 1036 slot 1 (item id 0x25a43c2f) holds 3 at slot offset +4 (4-byte)
+[count] RESULT owner=1036: the count is the u32 at slot offset +4, matching {u32 itemId, u32 count, u32 pide}; the u32 at +8 (pide) is 0 for Wood Logs and 0 for the other stack
+[owner] entity=6649 InventorySetup component type=279 links (entity:category): 6649:cat4 6663:cat4 6664:cat4 6665:cat4
+[owner]   setup bytes: F9 19 00 00 07 1A 00 00 08 1A 00 00 09 1A 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 04 04 04 00 00 00 00 00 00 00 00 00 00 00 00 00 20 20 01
+[page] owner=6649 page entity=6649 category=4
+[slot]   0 at +0x00: 86 E4 93 28 01 00 00 00 0D 04 00 00   u32: 0x2893e486 1 1037
+[slot]   1 at +0x0c: EC 5B D8 FE 01 00 00 00 0E 04 00 00   u32: 0xfed85bec 1 1038
+[slot]   2 at +0x18: 70 D3 F4 65 01 00 00 00 0F 04 00 00   u32: 0x65f4d370 1 1039
+[slot]   3 at +0x24: 2F 3C A4 25 74 42 00 00 00 00 00 00   u32: 0x25a43c2f 17012 0
+[slot]   4 at +0x30: D5 F1 0C 2B CA 31 00 00 00 00 00 00   u32: 0x2b0cf1d5 12746 0   <- Wood Logs id
+[slot]   3 of 8 slots are all zero
+[page] owner=6649 page entity=6663 category=4: all 8 slots zero
+[page] owner=6649 page entity=6664 category=4: all 8 slots zero
+[page] owner=6649 page entity=6665 category=4: all 8 slots zero
+[count] owner=6649: 1 Wood Logs slot(s), but no slot offset holds 7 there and 3 in another of its 5 used slots
+[owner] entity=1 (player) InventorySetup component type=279 links (entity:category): 1:cat2 6650:cat2 6658:cat4 6659:cat4 6660:cat4 6661:cat4 6662:cat4 6649:cat5 6666:cat3
+[owner]   setup bytes: 01 00 00 00 FA 19 00 00 02 1A 00 00 03 1A 00 00 04 1A 00 00 05 1A 00 00 06 1A 00 00 F9 19 00 00 0A 1A 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 02 04 04 04 04 04 05 03 00 00 00 00 00 00 00 01 28 28 01
+[page] owner=1 page entity=1 category=2
+[slot]   0 at +0x00: 6A 62 B9 19 01 00 00 00 ED 19 00 00   u32: 0x19b9626a 1 6637
+[slot]   1 at +0x0c: C7 74 43 E4 01 00 00 00 EE 19 00 00   u32: 0xe44374c7 1 6638
+[slot]   2 at +0x18: 8E 57 75 FE 01 00 00 00 EF 19 00 00   u32: 0xfe75578e 1 6639
+[slot]   3 at +0x24: 1D 3E 4F A5 01 00 00 00 F0 19 00 00   u32: 0xa54f3e1d 1 6640
+[slot]   4 at +0x30: 0E 76 62 7B 01 00 00 00 F1 19 00 00   u32: 0x7b62760e 1 6641
+[slot]   5 at +0x3c: AE 42 B5 0E 01 00 00 00 F2 19 00 00   u32: 0x0eb542ae 1 6642
+[slot]   6 at +0x48: BC A8 92 F8 01 00 00 00 F3 19 00 00   u32: 0xf892a8bc 1 6643
+[slot]   7 at +0x54: 2D FC EF FF 01 00 00 00 F4 19 00 00   u32: 0xffeffc2d 1 6644
+[page] owner=1 page entity=6650 category=2
+[slot]   0 at +0x00: 66 BF C3 E7 01 00 00 00 F5 19 00 00   u32: 0xe7c3bf66 1 6645
+[slot]   1 at +0x0c: 16 2E 12 52 01 00 00 00 F6 19 00 00   u32: 0x52122e16 1 6646
+[slot]   2 at +0x18: 88 60 9A 49 01 00 00 00 F7 19 00 00   u32: 0x499a6088 1 6647
+[slot]   3 at +0x24: 2E 1D F6 6C 01 00 00 00 F8 19 00 00   u32: 0x6cf61d2e 1 6648
+[slot]   4 at +0x30: D4 A1 A6 6A 01 00 00 00 00 00 00 00   u32: 0x6aa6a1d4 1 0
+[slot]   5 at +0x3c: 01 A9 4B 53 01 00 00 00 00 00 00 00   u32: 0x534ba901 1 0
+[slot]   6 at +0x48: 53 48 62 3B 01 00 00 00 F9 19 00 00   u32: 0x3b624853 1 6649
+[slot]   1 of 8 slots are all zero
+[page] owner=1 page entity=6658 category=4
+[slot]   0 at +0x00: B8 94 B9 AC 4E 00 00 00 00 00 00 00   u32: 0xacb994b8 78 0
+[slot]   1 at +0x0c: DC 92 A7 41 24 22 00 00 00 00 00 00   u32: 0x41a792dc 8740 0
+[slot]   2 at +0x18: 1A 41 D6 01 0E 00 00 00 00 00 00 00   u32: 0x01d6411a 14 0
+[slot]   3 at +0x24: 4B 9C 7F 0B 14 00 00 00 00 00 00 00   u32: 0x0b7f9c4b 20 0
+[slot]   4 at +0x30: FB 57 BB 0B 09 21 00 00 00 00 00 00   u32: 0x0bbb57fb 8457 0
+[slot]   5 at +0x3c: A0 8B 66 25 A0 01 00 00 00 00 00 00   u32: 0x25668ba0 416 0
+[slot]   6 at +0x48: FA 50 23 46 B0 66 00 00 00 00 00 00   u32: 0x462350fa 26288 0
+[slot]   7 at +0x54: C3 D0 1B 4E 01 00 00 00 00 00 00 00   u32: 0x4e1bd0c3 1 0
+[page] owner=1 page entity=6659 category=4
+[slot]   0 at +0x00: BF 7D 18 5B 90 01 00 00 00 00 00 00   u32: 0x5b187dbf 400 0
+[slot]   1 at +0x0c: 92 EB F3 77 E8 9F 00 00 00 00 00 00   u32: 0x77f3eb92 40936 0
+[slot]   2 at +0x18: 2D 59 AE 81 08 00 00 00 00 00 00 00   u32: 0x81ae592d 8 0
+[slot]   3 at +0x24: 5B 52 E4 8D 01 00 00 00 00 00 00 00   u32: 0x8de4525b 1 0
+[slot]   4 at +0x30: CC 46 E5 99 39 00 00 00 00 00 00 00   u32: 0x99e546cc 57 0
+[slot]   5 at +0x3c: F7 5D 3A 9A A8 01 00 00 00 00 00 00   u32: 0x9a3a5df7 424 0
+[slot]   6 at +0x48: 51 6C 2B AB 75 00 00 00 00 00 00 00   u32: 0xab2b6c51 117 0
+[slot]   7 at +0x54: F6 6B 50 BA 01 00 00 00 00 00 00 00   u32: 0xba506bf6 1 0
+[page] owner=1 page entity=6660 category=4
+[slot]   0 at +0x00: 5B AE F8 11 01 00 00 00 FB 19 00 00   u32: 0x11f8ae5b 1 6651
+[slot]   1 at +0x0c: B9 29 37 9F 01 00 00 00 FC 19 00 00   u32: 0x9f3729b9 1 6652
+[slot]   2 at +0x18: 6A 88 EF 75 01 00 00 00 FD 19 00 00   u32: 0x75ef886a 1 6653
+[slot]   3 at +0x24: 9F 76 BB 81 01 00 00 00 FE 19 00 00   u32: 0x81bb769f 1 6654
+[slot]   4 at +0x30: E6 B0 5D 19 01 00 00 00 00 00 00 00   u32: 0x195db0e6 1 0
+[slot]   5 at +0x3c: 0C 5C E8 95 01 00 00 00 FF 19 00 00   u32: 0x95e85c0c 1 6655
+[slot]   6 at +0x48: 35 93 63 E6 01 00 00 00 00 1A 00 00   u32: 0xe6639335 1 6656
+[slot]   7 at +0x54: 93 66 A1 31 94 10 00 00 00 00 00 00   u32: 0x31a16693 4244 0
+[page] owner=1 page entity=6661 category=4
+[slot]   0 at +0x00: A4 D7 89 E5 01 00 00 00 01 1A 00 00   u32: 0xe589d7a4 1 6657
+[slot]   1 at +0x0c: 04 FD A8 38 01 00 00 00 00 00 00 00   u32: 0x38a8fd04 1 0
+[slot]   2 at +0x18: 0C 28 0C 65 07 00 00 00 00 00 00 00   u32: 0x650c280c 7 0
+[slot]   4 at +0x30: F1 E9 A0 FA 0D 00 00 00 00 00 00 00   u32: 0xfaa0e9f1 13 0
+[slot]   4 of 8 slots are all zero
+[page] owner=1 page entity=6662 category=4
+[slot]   0 at +0x00: 04 E6 F2 C6 C9 69 00 00 00 00 00 00   u32: 0xc6f2e604 27081 0
+[slot]   1 at +0x0c: 2A 9D 82 C9 FF FF 00 00 00 00 00 00   u32: 0xc9829d2a 65535 0
+[slot]   2 at +0x18: 2A 9D 82 C9 FF FF 00 00 00 00 00 00   u32: 0xc9829d2a 65535 0
+[slot]   3 at +0x24: 2A 9D 82 C9 8C F7 00 00 00 00 00 00   u32: 0xc9829d2a 63372 0
+[slot]   4 at +0x30: 4E 1E 45 CE 02 00 00 00 00 00 00 00   u32: 0xce451e4e 2 0
+[slot]   5 at +0x3c: E6 20 CB D0 CB 04 00 00 00 00 00 00   u32: 0xd0cb20e6 1227 0
+[slot]   6 at +0x48: 68 9B CE 77 01 00 00 00 00 00 00 00   u32: 0x77ce9b68 1 0
+[slot]   7 at +0x54: 56 AE AB A9 01 00 00 00 00 00 00 00   u32: 0xa9abae56 1 0
+[page] owner=1 page entity=6649 category=5
+[slot]   0 at +0x00: 86 E4 93 28 01 00 00 00 0D 04 00 00   u32: 0x2893e486 1 1037
+[slot]   1 at +0x0c: EC 5B D8 FE 01 00 00 00 0E 04 00 00   u32: 0xfed85bec 1 1038
+[slot]   2 at +0x18: 70 D3 F4 65 01 00 00 00 0F 04 00 00   u32: 0x65f4d370 1 1039
+[slot]   3 at +0x24: 2F 3C A4 25 74 42 00 00 00 00 00 00   u32: 0x25a43c2f 17012 0
+[slot]   4 at +0x30: D5 F1 0C 2B CA 31 00 00 00 00 00 00   u32: 0x2b0cf1d5 12746 0   <- Wood Logs id
+[slot]   3 of 8 slots are all zero
+[page] owner=1 page entity=6666 category=3: all 8 slots zero
+[count] owner=1: 1 Wood Logs slot(s), but no slot offset holds 7 there and 3 in another of its 56 used slots
+[name] owner=1 component type=129 string id=9828245967645426371 text=Philotes
+[name] owner=1036 component type=129 string id=11707195026197067683 text=PC NAME PROBE 2
+[name] owner=6649: none of its 3 component values is a custom string id (no custom name, or not in the store)
+[live] callbacks=15548 (+601) viewinit calls=15742 registries=2 scans=25 inventory type=276 faults recovered=0
+[live] callbacks=16149 (+601) viewinit calls=16944 registries=2 scans=27 inventory type=276 faults recovered=0
+[live] callbacks=16750 (+601) viewinit calls=18146 registries=2 scans=29 inventory type=276 faults recovered=0
+[live] callbacks=17351 (+601) viewinit calls=19348 registries=2 scans=31 inventory type=276 faults recovered=0
+[live] callbacks=17952 (+601) viewinit calls=20548 registries=2 scans=33 inventory type=276 faults recovered=0
+[live] callbacks=18552 (+600) viewinit calls=21750 registries=2 scans=35 inventory type=276 faults recovered=0
+[live] callbacks=19153 (+601) viewinit calls=22952 registries=2 scans=37 inventory type=276 faults recovered=0
+[live] callbacks=19754 (+601) viewinit calls=24154 registries=2 scans=39 inventory type=276 faults recovered=0
+[live] callbacks=20355 (+601) viewinit calls=25356 registries=2 scans=40 inventory type=276 faults recovered=0
+[live] callbacks=20956 (+601) viewinit calls=26558 registries=2 scans=42 inventory type=276 faults recovered=0
+[live] callbacks=21556 (+600) viewinit calls=27758 registries=2 scans=44 inventory type=276 faults recovered=0
+[live] callbacks=22157 (+601) viewinit calls=28960 registries=2 scans=46 inventory type=276 faults recovered=0
+[owner] entity=1 (player) InventorySetup component type=279 links (entity:category): 1:cat2 6650:cat2 6658:cat4 6659:cat4 6660:cat4 6661:cat4 6662:cat4 6649:cat5 6666:cat3
+[owner]   setup bytes: 01 00 00 00 FA 19 00 00 02 1A 00 00 03 1A 00 00 04 1A 00 00 05 1A 00 00 06 1A 00 00 F9 19 00 00 0A 1A 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 02 04 04 04 04 04 05 03 00 00 00 00 00 00 00 01 28 28 01
+[page] owner=1 page entity=1 category=2
+[slot]   0 at +0x00: 6A 62 B9 19 01 00 00 00 ED 19 00 00   u32: 0x19b9626a 1 6637
+[slot]   1 at +0x0c: C7 74 43 E4 01 00 00 00 EE 19 00 00   u32: 0xe44374c7 1 6638
+[slot]   2 at +0x18: 8E 57 75 FE 01 00 00 00 EF 19 00 00   u32: 0xfe75578e 1 6639
+[slot]   3 at +0x24: 1D 3E 4F A5 01 00 00 00 F0 19 00 00   u32: 0xa54f3e1d 1 6640
+[slot]   4 at +0x30: 0E 76 62 7B 01 00 00 00 F1 19 00 00   u32: 0x7b62760e 1 6641
+[slot]   5 at +0x3c: AE 42 B5 0E 01 00 00 00 F2 19 00 00   u32: 0x0eb542ae 1 6642
+[slot]   6 at +0x48: BC A8 92 F8 01 00 00 00 F3 19 00 00   u32: 0xf892a8bc 1 6643
+[slot]   7 at +0x54: 2D FC EF FF 01 00 00 00 F4 19 00 00   u32: 0xffeffc2d 1 6644
+[page] owner=1 page entity=6650 category=2
+[slot]   0 at +0x00: 66 BF C3 E7 01 00 00 00 F5 19 00 00   u32: 0xe7c3bf66 1 6645
+[slot]   1 at +0x0c: 16 2E 12 52 01 00 00 00 F6 19 00 00   u32: 0x52122e16 1 6646
+[slot]   2 at +0x18: 88 60 9A 49 01 00 00 00 F7 19 00 00   u32: 0x499a6088 1 6647
+[slot]   3 at +0x24: 2E 1D F6 6C 01 00 00 00 F8 19 00 00   u32: 0x6cf61d2e 1 6648
+[slot]   4 at +0x30: D4 A1 A6 6A 01 00 00 00 00 00 00 00   u32: 0x6aa6a1d4 1 0
+[slot]   5 at +0x3c: 01 A9 4B 53 01 00 00 00 00 00 00 00   u32: 0x534ba901 1 0
+[slot]   6 at +0x48: 53 48 62 3B 01 00 00 00 F9 19 00 00   u32: 0x3b624853 1 6649
+[slot]   1 of 8 slots are all zero
+[page] owner=1 page entity=6658 category=4
+[slot]   0 at +0x00: B8 94 B9 AC 4E 00 00 00 00 00 00 00   u32: 0xacb994b8 78 0
+[slot]   1 at +0x0c: DC 92 A7 41 24 22 00 00 00 00 00 00   u32: 0x41a792dc 8740 0
+[slot]   2 at +0x18: 1A 41 D6 01 0E 00 00 00 00 00 00 00   u32: 0x01d6411a 14 0
+[slot]   3 at +0x24: 4B 9C 7F 0B 14 00 00 00 00 00 00 00   u32: 0x0b7f9c4b 20 0
+[slot]   4 at +0x30: FB 57 BB 0B 09 21 00 00 00 00 00 00   u32: 0x0bbb57fb 8457 0
+[slot]   5 at +0x3c: A0 8B 66 25 A0 01 00 00 00 00 00 00   u32: 0x25668ba0 416 0
+[slot]   6 at +0x48: FA 50 23 46 B0 66 00 00 00 00 00 00   u32: 0x462350fa 26288 0
+[slot]   7 at +0x54: C3 D0 1B 4E 01 00 00 00 00 00 00 00   u32: 0x4e1bd0c3 1 0
+[page] owner=1 page entity=6659 category=4
+[slot]   0 at +0x00: BF 7D 18 5B 90 01 00 00 00 00 00 00   u32: 0x5b187dbf 400 0
+[slot]   1 at +0x0c: 92 EB F3 77 E8 9F 00 00 00 00 00 00   u32: 0x77f3eb92 40936 0
+[slot]   2 at +0x18: 2D 59 AE 81 08 00 00 00 00 00 00 00   u32: 0x81ae592d 8 0
+[slot]   3 at +0x24: 5B 52 E4 8D 01 00 00 00 00 00 00 00   u32: 0x8de4525b 1 0
+[slot]   4 at +0x30: CC 46 E5 99 39 00 00 00 00 00 00 00   u32: 0x99e546cc 57 0
+[slot]   5 at +0x3c: F7 5D 3A 9A A8 01 00 00 00 00 00 00   u32: 0x9a3a5df7 424 0
+[slot]   6 at +0x48: 51 6C 2B AB 75 00 00 00 00 00 00 00   u32: 0xab2b6c51 117 0
+[slot]   7 at +0x54: F6 6B 50 BA 01 00 00 00 00 00 00 00   u32: 0xba506bf6 1 0
+[page] owner=1 page entity=6660 category=4
+[slot]   0 at +0x00: 5B AE F8 11 01 00 00 00 FB 19 00 00   u32: 0x11f8ae5b 1 6651
+[slot]   1 at +0x0c: B9 29 37 9F 01 00 00 00 FC 19 00 00   u32: 0x9f3729b9 1 6652
+[slot]   2 at +0x18: 6A 88 EF 75 01 00 00 00 FD 19 00 00   u32: 0x75ef886a 1 6653
+[slot]   3 at +0x24: 9F 76 BB 81 01 00 00 00 FE 19 00 00   u32: 0x81bb769f 1 6654
+[slot]   4 at +0x30: E6 B0 5D 19 01 00 00 00 00 00 00 00   u32: 0x195db0e6 1 0
+[slot]   5 at +0x3c: 0C 5C E8 95 01 00 00 00 FF 19 00 00   u32: 0x95e85c0c 1 6655
+[slot]   6 at +0x48: 35 93 63 E6 01 00 00 00 00 1A 00 00   u32: 0xe6639335 1 6656
+[slot]   7 at +0x54: 93 66 A1 31 88 12 00 00 00 00 00 00   u32: 0x31a16693 4744 0
+[page] owner=1 page entity=6661 category=4
+[slot]   0 at +0x00: A4 D7 89 E5 01 00 00 00 01 1A 00 00   u32: 0xe589d7a4 1 6657
+[slot]   1 at +0x0c: 04 FD A8 38 01 00 00 00 00 00 00 00   u32: 0x38a8fd04 1 0
+[slot]   2 at +0x18: 0C 28 0C 65 07 00 00 00 00 00 00 00   u32: 0x650c280c 7 0
+[slot]   4 at +0x30: F1 E9 A0 FA 0D 00 00 00 00 00 00 00   u32: 0xfaa0e9f1 13 0
+[slot]   4 of 8 slots are all zero
+[page] owner=1 page entity=6662 category=4
+[slot]   0 at +0x00: 04 E6 F2 C6 C9 69 00 00 00 00 00 00   u32: 0xc6f2e604 27081 0
+[slot]   1 at +0x0c: 2A 9D 82 C9 FF FF 00 00 00 00 00 00   u32: 0xc9829d2a 65535 0
+[slot]   2 at +0x18: 2A 9D 82 C9 FF FF 00 00 00 00 00 00   u32: 0xc9829d2a 65535 0
+[slot]   3 at +0x24: 2A 9D 82 C9 8C F7 00 00 00 00 00 00   u32: 0xc9829d2a 63372 0
+[slot]   4 at +0x30: 4E 1E 45 CE 02 00 00 00 00 00 00 00   u32: 0xce451e4e 2 0
+[slot]   5 at +0x3c: E6 20 CB D0 CB 04 00 00 00 00 00 00   u32: 0xd0cb20e6 1227 0
+[slot]   6 at +0x48: 68 9B CE 77 01 00 00 00 00 00 00 00   u32: 0x77ce9b68 1 0
+[slot]   7 at +0x54: 56 AE AB A9 01 00 00 00 00 00 00 00   u32: 0xa9abae56 1 0
+[page] owner=1 page entity=6649 category=5
+[slot]   0 at +0x00: 86 E4 93 28 01 00 00 00 0D 04 00 00   u32: 0x2893e486 1 1037
+[slot]   1 at +0x0c: EC 5B D8 FE 01 00 00 00 0E 04 00 00   u32: 0xfed85bec 1 1038
+[slot]   2 at +0x18: 70 D3 F4 65 01 00 00 00 0F 04 00 00   u32: 0x65f4d370 1 1039
+[slot]   3 at +0x24: 2F 3C A4 25 74 42 00 00 00 00 00 00   u32: 0x25a43c2f 17012 0
+[slot]   4 at +0x30: D5 F1 0C 2B CA 31 00 00 00 00 00 00   u32: 0x2b0cf1d5 12746 0   <- Wood Logs id
+[slot]   3 of 8 slots are all zero
+[page] owner=1 page entity=6666 category=3: all 8 slots zero
+[count] owner=1: 1 Wood Logs slot(s), but no slot offset holds 7 there and 3 in another of its 56 used slots
+[name] owner=1 component type=129 string id=9828245967645426371 text=Philotes
+[live] callbacks=22758 (+601) viewinit calls=30162 registries=2 scans=48 inventory type=276 faults recovered=0
+[registry] 0 seen through ViewInit:
+[wait] UI+0x1b8 client pointer is null
+[chain] app=0x10029e04730 ui(app+0x358e0)=0x1002305d9c0 client(ui+0x1b8)=0x0

@@ -1,11 +1,14 @@
-# Phase D handoff notes (paused 2026-12-06)
+# Phase D handoff notes (updated 2026-12-07)
 
 Where the Endless Chests successor work stands, so it can be picked up later.
 
 **Read `PHASE-D-HANDOFF.md` first.** It is the user's current Phase D
-specification (v2) and overrides anything here that disagrees with it: the write
+specification (v3) and overrides anything here that disagrees with it: the write
 goes through the game's InventoryTx transaction, not a raw component write, and
 it lists the function addresses for build 1317040. It is stored as supplied.
+v3 pins InventoryTx_ctor at `0x140223f90` and inventory_actions at `0x140409b10`
+by disassembly (Dec 7, 2026); the old ctor candidate `0x1412c4550` is disproven.
+Both still need a live test.
 
 **Addresses: use the handoff's, and only those.** The user has already verified
 them on build 1317040, so they do not need re-checking. The EMF docs list
@@ -19,9 +22,9 @@ docs; calling one would hit the wrong code on this build.
 | A anchors | done (`phase-a-anchor-verdict.md`) |
 | B catalog | route chosen: Kiln `client.json`, 4,386 items |
 | C name reading | **done, confirmed in the game** with probe 0.3.0 |
-| D step 1, pin the count field (read only) | probe `phase-d-invprobe-0.1.0.dll` built and passing against a simulated game; **waiting for the user's log from the real game** |
-| D step 2, id bridge | not started |
-| D step 3, write and confirm | not started; method now specified in `PHASE-D-HANDOFF.md`; must wait for steps 1 and 2 |
+| D step 1, pin the count field (read only) | **done, confirmed live Dec 7 2026** — count is the u32 at slot offset +4 (see below) |
+| D step 2, id bridge | catalog half done (live ids match `client.json` for all four test items); ItemInfoLookup cross-check not started |
+| D step 3, write and confirm | not started; method specified in `PHASE-D-HANDOFF.md` (v3); must wait for step 2 |
 
 Nothing has ever been written to game data. Every DLL so far only reads.
 
@@ -63,12 +66,12 @@ What this establishes:
   and the store layout (`+0x198`, `+0x1a0`, `+0x1b8`, `+0x1d0`; entry `+0x18`,
   `+0x20`) all hold on this build.
 - Two ids match the November Lua chestprobe watch ids in the successor plan:
-  `7770092688642197248` is "ProbeMagic", and `-8618498106064125245` read as
-  unsigned is `9828245967645426371`, "Philotes". The third watch id,
+  `7770092688642197248` is \"ProbeMagic\", and `-8618498106064125245` read as
+  unsigned is `9828245967645426371`, \"Philotes\". The third watch id,
   `771603957609693226`, was not in the store in this session.
 - The store is empty when the client first appears and fills a few seconds
   later, so names arrive as `[new]`, not `[baseline]`. A reader must not treat
-  an empty store as "no named chests".
+  an empty store as \"no named chests\".
 
 Not established: which chest carries which name. The ECS link (chest entity to
 its CustomPlayerString id) is still unbuilt. The entry was unhooked in that
@@ -95,11 +98,48 @@ Rules from the handoff that change earlier assumptions in this repo:
   entry hook at RVA `0x00856b60`, which chains onto an existing entry hook.
 - For the read-only steps, null and capacity guarded reads are enough. Do not
   build heavier fault guards for them.
-- The "PC NAME PROBE 2" chest can be used to identify the scratch chest by name.
+- The \"PC NAME PROBE 2\" chest can be used to identify the scratch chest by name.
 
-Stone's catalog id is still to be looked up in `client.json` for step 2.
+Stone's catalog id is confirmed: `0x25a43c2f` = `Build_TerrainMaterial_T1_Stone`
+(display \"Stone\", maxStack 1000), from `client.json` and live (see Step 1 result).
 
-## Step 1 probe (built 2026-12-07, not yet run in the game)
+## Step 1 result (live, Dec 7 2026) — DONE
+
+`phase-d-invprobe-0.1.0.dll`, SHA-256
+`061f0a3bc2e06a9e8b5150fd1010662b17ab41e04093e4079009f5be432c40fa2`.
+Full log: `phase-d-invprobe-live-2026-12-07.log` (48 scans, 22,758 callbacks).
+
+The probe worked live, end to end: UiCommandLoop entry hook ran, all six
+ViewInit redirects installed and held, 2 registries seen, **faulted=0, no crash**.
+Component types identified live: Inventory = **276**, InventorySetup = **279**
+(registry `0x3006c095ec0`).
+
+**The count field is pinned: the count is the u32 at slot offset +4**, matching
+`{u32 itemId, u32 count, u32 pide}` (12-byte slots, 8 slots per page). The u32
+at +8 (pide) is 0 for the stackable test items. The probe's `[count] RESULT`
+lines confirm this on THREE separate owners:
+
+- owner 1036, the \"PC NAME PROBE 2\" chest (string id
+  `11707195026197067683`): page 1036 slot 0 holds Wood Logs `0x2b0cf1d5` count
+  **7**, slot 1 holds Stone `0x25a43c2f` count **3** — a clean chest with only
+  those two stacks.
+- owner 1 (the player, \"Philotes\"): the scan of the player's inventory found
+  the Wood Logs slot holding 7 and the Stone slot holding 3 at +4.
+- owner 6649 (another chest, no custom name): after the user moved items, its
+  page 6649 slot 5 holds Wood Logs count 7 and slot 6 holds Stone count 3 at +4.
+
+How the test ran (the user's account, which the log corroborates): he split
+7 Wood Logs and 3 Stone in his inventory, the probe's scan saw them there, and
+then he put them into the \"PC NAME PROBE 2\" chest. The probe searches **all**
+inventories it can reach through the registries — there is no target limit or
+direction to one chest — which is why the log reports results for the player,
+chest 6649, and chest 1036. The big Wood Logs stack in chest 6649 read 12,753,
+then 12,746 after he took 7 out.
+
+Pide baseline: 0 for the stackable test items (Wood Logs, Stone). Equipment /
+action-bar slots show count 1 with a real pide entity id (e.g. 6637–6656).
+
+## Step 1 probe (built 2026-12-07, run live Dec 7 — PASSED)
 
 `phase-d-invprobe-0.1.0.dll`, source `src/invprobe.c`, install steps and log
 guide in `INVPROBE.md`. It writes nothing to game data.
@@ -153,10 +193,29 @@ older builds:
 Verified so far only under Wine, against `tests/invprobe_host_windows_test.c`:
 a simulated registry with decoy components, a chained redirect, a lookup that
 faults, a component at the end of a page, the chest, a player carrying Wood
-Logs, and a change of the chest's contents.
+Logs, and a change of the chest's contents. **Now also verified live in the
+game (Dec 7 2026) — see Step 1 result above.**
 
-What the user's log has to show for step 1 to pass: a `[count] RESULT` line for
-the owner named "PC NAME PROBE 2". Then stop and report before step 2.
+## Step 2 status (Dec 7 2026) — catalog half done
+
+Live ids from the Step 1 log match `client.json` (Kiln catalog, 4,386 items,
+game svn 1317040) for all four test items:
+
+| Item | Live id | Catalog name | maxStack |
+|---|---|---|---|
+| Wood Logs | `0x2b0cf1d5` | `Material_T1_Wood_Logs` | 250 |
+| Stone | `0x25a43c2f` | `Build_TerrainMaterial_T1_Stone` | 1000 |
+| Bronze Sword | `0x43108313` | `Weapon_T1_1H_SwordEpic_01` | 1 |
+| Rough Stone Block | `0x81ae592d` | `Block_T1_Stone_Rough_CRAFTING` | 5000 |
+
+Wood Logs and Stone were seen live in the test chest and the player's
+inventory; Rough Stone Block was seen live in the player's backpack (page 6659
+slot 2, count 8). Bronze Sword has not been seen live yet.
+
+Still open for Step 2: the ItemInfoLookup cross-check — call ItemInfoLookup
+(`0x140eb4fc0`) for the test ids live and confirm debug name `+0x820` and
+maxStack `+0x14` match the catalog. That needs a small probe build (a live
+function call, not a catalog lookup). STOP on any mismatch.
 
 ## Write method and what is still open for step 3
 
@@ -166,23 +225,25 @@ That was too narrow. The handoff settles the method from the EMF inventory docs
 `inventory_crafting.md`): do not write Inventory component memory, because that
 skips the pide spawn, the InventoryEmptyState update and the knowledge triggers.
 Use the transaction. Addresses, the `addItems` signature, the 0x71B0-byte tx and
-the 0xF0-byte setup block are all in `PHASE-D-HANDOFF.md`.
+the 0xF0-byte setup block are all in `PHASE-D-HANDOFF.md` (v3).
 
-Open before step 3 can be built, as the handoff itself states:
+Resolved since v2 (disassembly, Dec 7 2026 — live test still needed for both):
 
-- **Hook point not pinned.** `inventory_actions` (`0x1403fd610` on the old
-  build) matched nowhere on 1317040. It has to be found by disassembling a
-  caller of `addItems` (`0x140417740`) and looking for the 0x1B0-byte iterator,
-  or replaced by another server program with the same accessors
-  (`player_crafting`). The setup block is filled from that program's iterator,
-  so step 3 cannot run without it. This needs the game executable or a
-  read-only diagnostic that lists callers of `addItems`.
-- **Constructor is a candidate only.** `InventoryTx_ctor` at `0x1412c4550` is
-  unconfirmed. Inline it instead (zero the tx, set up the inline arrays), which
-  needs the array layout from the EMF docs.
+- **Constructor pinned.** `InventoryTx_ctor` is `0x140223f90` (the EMF
+  array-setup short form hits exactly once in .text, inside the function
+  starting there; shift +0x26290 = exactly the freeArrays shift). The old
+  candidate `0x1412c4550` is **disproven** — do not use it.
+- **Hook point pinned.** `inventory_actions` is `0x140409b10` (range
+  `0x140409b10`–`0x14040c811`; shift +0xC600; ViewInit with the 0x1b8 iterator,
+  server-world guard as first call, all eleven iterator offsets, full tx
+  sequences). Details in the v3 handoff.
+
+Remaining before step 3 can be built:
+
 - **Thread and world.** The transaction runs inside a server-world program, not
   on the UI thread the name probe hooks. Single player hosts that world, but the
-  write code has to run from the server program's hook.
+  write code has to run from the server program's hook. Live-test the
+  `inventory_actions` hook before relying on it in a build.
 
 How to use the EMF documents (not yet read from this workspace): read them for
 method, not for addresses. What is needed from them is the detail for the two
@@ -213,12 +274,12 @@ installing it:
 
 ```
 apt-get download wine64 libwine libz-mingw-w64
-for d in *.deb; do dpkg -x "$d" wine-root; done
+for d in *.deb; do dpkg -x \"$d\" wine-root; done
 cd wine-root/usr/lib/wine && rm wineserver && ln -s wineserver64 wineserver
-cp wine-root/usr/x86_64-w64-mingw32/lib/zlib1.dll \
+cp wine-root/usr/x86_64-linux-gnu/wine/x86_64-windows/zlib1.dll \
    wine-root/usr/lib/x86_64-linux-gnu/wine/x86_64-windows/
 export WINEPREFIX=$PWD/wine-prefix WINEDEBUG=-all \
-       WINEDLLOVERRIDES="mscoree,mshtml=" \
+       WINEDLLOVERRIDES=\"mscoree,mshtml=\" \
        WINEDLLPATH=$PWD/wine-root/usr/lib/x86_64-linux-gnu/wine
 wine-root/usr/lib/wine/wine64 some-test.exe
 ```
@@ -253,10 +314,11 @@ All of these passed on 2026-12-07 with the sources in this commit.
 
 ## Next actions
 
-1. The user sets up the chest (7 Wood Logs, 3 Stone), runs
-   `phase-d-invprobe-0.1.0.dll` per `INVPROBE.md`, and sends the log.
-2. Read the log, report step 1's result, and stop for the go-ahead.
-3. Step 2: look up Stone's id in `client.json`, compare live ids with the
-   catalog and with ItemInfoLookup. Stop and report.
-4. Before step 3: read the EMF documents for method only (see above), pin the
-   server program to hook, and settle the tx constructor.
+1. Step 1 is DONE (live, Dec 7 2026). No retest needed.
+2. Step 2: build the small ItemInfoLookup cross-check probe (call
+   ItemInfoLookup `0x140eb4fc0` live for Wood Logs `0x2b0cf1d5`, Stone
+   `0x25a43c2f`, Bronze Sword `0x43108313`, Rough Stone Block `0x81ae592d`;
+   log debug name `+0x820` and maxStack `+0x14`; compare with the catalog
+   table above). Stop and report on any mismatch.
+3. Step 3: after step 2, read the EMF documents for method only (see above),
+   live-test the `inventory_actions` hook, and build the write.

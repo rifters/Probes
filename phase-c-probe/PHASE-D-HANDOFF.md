@@ -1,8 +1,9 @@
-# Phase D handoff — Endless Chests successor (v2, with the write method and 1317040 addresses)
+# Phase D handoff — Endless Chests successor (v3, Dec 7 2026: ctor + inventory_actions pinned)
 
 Paste this to the builder. It replaces the earlier Phase D handoff: the write method is now
 specified (the game's InventoryTx transaction, not a raw component write), and the function
-addresses have been re-found on build 1317040 by signature scan.
+addresses have been re-found on build 1317040 by signature scan — with InventoryTx_ctor and
+inventory_actions now PINNED by disassembly (Dec 7, 2026; live test still needed for both).
 
 ---
 
@@ -61,6 +62,7 @@ landed exactly on the Phase A anchor ItemInfoLookup 0x140eb4fc0.
 | Function | VA (1317040) |
 |---|---|
 | InventoryTx_init | 0x14041e420 |
+| InventoryTx_ctor | 0x140223f90 (pinned by disassembly Dec 7; old candidate 0x1412c4550 is disproven) |
 | addItems | 0x140417740 |
 | InventoryTx_commit | 0x140415110 |
 | InventoryTx_rollback | 0x14041d430 |
@@ -69,6 +71,7 @@ landed exactly on the Phase A anchor ItemInfoLookup 0x140eb4fc0.
 | GuidToItemId | 0x1402259a0 |
 | ItemRegistry_find (= ItemInfoLookup) | 0x140eb4fc0 |
 | createPide | 0x140417100 |
+| inventory_actions (hook point) | 0x140409b10 (pinned by disassembly Dec 7; range 0x140409b10–0x14040c811) |
 
 addItems signature:
 `Result* addItems(Result* out, InventoryTx*, u32 ownerEntity, u64 targetSlotId, u32 itemId, u32 count, OptU32* level, OptU8* rarity, OptF32* fuelPct)`
@@ -83,24 +86,47 @@ addItems signature:
 - ItemInfo: +0x14 maxStackSize u16, +0xcc category, +0x104 equipment, +0x54c pidEntity,
   +0x5d8 flags (bit 1 HasPIDE, bit 2 IsContainer).
 
-### Ctor — candidate only, can be inlined
+### Ctor — pinned by disassembly, confirm live
 
-InventoryTx_ctor is a CANDIDATE only: 0x1412c4550 (entry pattern matches, but the array
-setup did not confirm). You do NOT need to call it. EMF notes other callers inline it:
-zero the 0x71B0-byte tx, then set up the inline arrays. Confirm the candidate by checking
-the tx is zeroed and the arrays are initialised after the call, or inline it.
+InventoryTx_ctor is **0x140223f90**, pinned Dec 7, 2026: the array-setup short form from
+the EMF doc (`48 8D 81 40 69 00 00 ...` — arrays at tx+0x6918/+0x6930/+0x6940) hits
+EXACTLY once in .text, at VA 0x14022403f, inside the function starting at 0x140223f90
+(zeroes the tx, sets up the three inline arrays, `mov $0x200` at +0x100, `mov $0x80` at
++0x6928, `mov $0x10` at +0x7150, returns the tx pointer). Shift vs the old ctor is
++0x26290, exactly the freeArrays shift. The old candidate 0x1412c4550 is DISPROVEN — do
+not use it. Still confirm live that the tx is zeroed and the arrays are initialised
+after the call. You can also inline it: zero the 0x71B0-byte tx, then set up the inline
+arrays — EMF notes other callers do this.
 
-### Hook point — inventory_actions, not yet pinned
+### Hook point — inventory_actions, PINNED at 0x140409b10
 
-inventory_actions (0x1403fd610 on the old build) is the reference hook point: it runs only
-in the server world (host or single player), once per batch of players. Hook it, run your
-own loop BEFORE calling the original, and restore the iteration index afterwards
-(iter_next leaves it at "end"; the original expects it reset).
+inventory_actions is **0x140409b10** (function range 0x140409b10–0x14040c811), pinned Dec 7,
+2026 by disassembly of the 1317040 exe. Shift vs the old 0x1403fd610 is +0xC600, in line
+with the inventory-region shift. It runs only in the server world (host or single
+player), once per batch of players. Hook it, run your own loop BEFORE calling the
+original, and restore the iteration index afterwards (iter_next leaves it at "end"; the
+original expects it reset).
 
-It is NOT pinned on 1317040 yet (the old signature matched 0 times; the frame size changed).
-To pin it: disassemble a caller of addItems (0x140417740) and look for the 0x1B0-byte
-iterator with the accessors from re_inventory_api.md section 1, or hook a different server
-program whose iterator holds the same accessors (player_crafting is the named alternative).
+Why this is the right function (all from disassembly, not the old signature — the old
+prologue/frame pattern matched 0 times because the frame size changed):
+- ViewInit (0x1409ce590) is called with iterator size **0x1b8** — the doc's 0x1B0-byte
+  iterator, aligned up. (The neighbouring program at 0x140409210 uses a 0xa8 iterator —
+  a different program.)
+- The server-world guard is its FIRST call (0x1409d7de0; exits if not server).
+- All eleven iterator offsets from re_inventory_api.md section 1 are read from the
+  iterator (at rbp-0x60) in three grouped fill sequences — the three setup fills
+  (redeem, create-building-item, upgrade-storage). The redeem action read is at
+  0x14040a451 (`movl 0x248(%rbp),%edx` = iter+0x2a8, the doc's "+0x2a8 action").
+- Full tx sequences inside it: ctor ×2, init ×3, addItems ×2, commit ×3, rollback.
+  Site 1 (redeem): ctor 0x14040a9ea, init 0x14040a9fd, addItems 0x14040aa60, commit
+  0x14040aa7e. Site 2: init 0x14040ae8a, addItems 0x14040af40, commit 0x14040b00d.
+  Site 3 (upgrade-storage): ctor 0x14040b4d6, init 0x14040b4e9, commit 0x14040c044 —
+  NO addItems; it does direct component writes instead, which reconciles the doc's
+  "three fills" with only two addItems calls in the function.
+- Huge frame (0x15A88, _chkstk probe) — a big server program, as expected.
+
+Build the setup block from any of the three fill sites; the fields addItems needs are
+the ones listed above. Live-test the hook before relying on it in a build.
 
 ### Step order (unchanged)
 
