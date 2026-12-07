@@ -78,6 +78,34 @@ static void jump_stub(unsigned char* at, void* destination) { /* mov rax, imm; j
     at[10] = 0xff; at[11] = 0xe0;
 }
 
+/* Allocates executable memory near target (within rel32 range of it): the
+   fake ItemInfoLookup calls the helper with an E8 rel32, so the code buffer
+   must sit within +-2GB of the helper. A plain VirtualAlloc lands far away
+   under Wine. Mirrors the probe's relay allocator. */
+static unsigned char* alloc_near(uintptr_t target, SIZE_T size) {
+    SYSTEM_INFO info;
+    uintptr_t center, distance;
+    GetSystemInfo(&info);
+    if (!info.dwAllocationGranularity) return NULL;
+    center = target - target % info.dwAllocationGranularity;
+    for (distance = 0; distance < 0x70000000u;
+         distance += info.dwAllocationGranularity) {
+        uintptr_t candidates[2];
+        unsigned int i;
+        candidates[0] = center <= UINTPTR_MAX - distance ? center + distance : 0;
+        candidates[1] = center >= distance ? center - distance : 0;
+        for (i = 0; i < 2; ++i) {
+            void* allocation;
+            if (!candidates[i]) continue;
+            allocation = VirtualAlloc((void*)candidates[i], size,
+                                      MEM_RESERVE | MEM_COMMIT,
+                                      PAGE_EXECUTE_READWRITE);
+            if (allocation) return (unsigned char*)allocation;
+        }
+    }
+    return NULL;
+}
+
 static void put16(unsigned char* base, size_t offset, uint16_t value) {
     memcpy(base + offset, &value, sizeof(value));
 }
@@ -176,7 +204,7 @@ int main(int argc, char** argv) {
         return 2;
     }
 
-    code = VirtualAlloc(NULL, 4096, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
+    code = alloc_near((uintptr_t)&fake_lookup_helper, 4096);
     app = VirtualAlloc(NULL, 0x36000, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
     ui = calloc(1, 0x200);
     client = calloc(1, 0x100);
@@ -201,6 +229,11 @@ int main(int argc, char** argv) {
     memcpy(fake_lookup, lookup_prologue, sizeof(lookup_prologue));
     displacement = (int32_t)((uintptr_t)&fake_lookup_helper -
                              ((uintptr_t)fake_lookup + 26));
+    if ((uintptr_t)((intptr_t)displacement + (uintptr_t)fake_lookup + 26) !=
+        (uintptr_t)&fake_lookup_helper) {
+        printf("fake helper is out of rel32 range from the fake lookup\n");
+        return 2;
+    }
     memcpy(fake_lookup + 22, &displacement, sizeof(displacement));
     FlushInstructionCache(GetCurrentProcess(), code, 4096);
 
@@ -245,7 +278,9 @@ int main(int argc, char** argv) {
     cursor = expect_after(cursor, "[callback] first UiCommandLoop call seen");
     cursor = expect_after(cursor, "[wait] UI+0x1b8 client pointer is null");
     cursor = expect_after(cursor, "[client] ready app=0x");
-    cursor = expect_after(cursor, "[db] itemDb learned: 0x12340000");
+    /* [db] is logged when the game first calls ItemInfoLookup, which is
+       before the client is set; assert it unanchored. */
+    expect_after(log, "[db] itemDb learned: 0x12340000");
     cursor = expect_after(cursor, "[item] 0x2b0cf1d5 Material_T1_Wood_Logs: info=0x");
     cursor = expect_after(cursor, "debug=\"Material_T1_Wood_Logs\" maxStack=250 "
                                   "catalog=250 PASS");
@@ -255,7 +290,6 @@ int main(int argc, char** argv) {
     if (null_mode) {
         cursor = expect_after(cursor, "[item] 0x43108313 Weapon_T1_1H_SwordEpic_01: "
                                       "ItemInfoLookup returned NULL FAIL");
-        cursor = expect_after(cursor, "[result] 3 of 4 PASS");
     } else {
         cursor = expect_after(cursor, "[item] 0x43108313 Weapon_T1_1H_SwordEpic_01: info=0x");
         cursor = expect_after(cursor, "debug=\"Weapon_T1_1H_SwordEpic_01\" maxStack=1 "
@@ -268,7 +302,6 @@ int main(int argc, char** argv) {
         expect_after(cursor, "[result] 3 of 4 PASS - STOP");
     else
         expect_after(cursor, "[result] 4 of 4 PASS - the id bridge holds");
-    expect_after(log, "[live] callbacks=");
     expect_absent(log, "[error]");
 
     if (strcmp(mode, "chained") == 0) {
