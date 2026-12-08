@@ -1,10 +1,17 @@
-/* Simulated game for the step 2 probe built with -DPHASE_D_TEST_HOST. It lays
-   out a fake ItemInfoLookup (with the real 1317040 prologue bytes, its call
-   retargeted at a fake lookup helper), fake ItemInfo records carrying the
-   debug-name BlobString and maxStack, and a fake UiCommandLoop, runs
-   "frames", and checks the probe's log.
+/* Simulated game for the step 2B diagnostic probe built with
+   -DPHASE_D_TEST_HOST. It lays out a fake ItemInfoLookup (with the real
+   1317040 prologue bytes, its call retargeted at a fake lookup helper), fake
+   ItemInfo records carrying the debug-name BlobString and maxStack, and a
+   fake UiCommandLoop, runs "frames", and checks the probe's log.
+   The simulated game calls ItemInfoLookup from a worker thread: with a
+   first ("menu") db before the client is ready, then with a second
+   ("in-world") db after "client ready". The menu db returns NULL for every
+   id; the in-world db returns the item records. That models the step 2B
+   question: the probe must notice the db changed, replay the captured
+   in-world pair from the UI thread, and run the four test lookups against
+   the fresh in-world db.
    Usage: idprobe_host_test.exe <probe-test.dll> <clean|chained|null>
-   - clean: no prior hook on ItemInfoLookup; all four items PASS.
+   - clean: no prior hook on ItemInfoLookup; all four items PASS, replay PASS.
    - chained: another mod's jump is already on ItemInfoLookup when the probe
      loads; the prior hook must still run and all four items PASS.
    - null: the Bronze Sword lookup returns NULL; three PASS, one FAIL. */
@@ -48,21 +55,32 @@ struct item_row {
 
 static struct item_row table[4];
 
+/* The db the game passes before the client is ready (menu/loading) and the
+   db it passes once the world is loaded. The menu db holds nothing; the
+   in-world db holds the items. */
+static void* db_menu = (void*)0x12340000;
+static void* db_world = (void*)0x56780000;
+static volatile LONG in_world;   /* set when the client pointer appears */
+static volatile LONG stop_worker;
+static volatile LONG worker_paused; /* holds the worker still across the menu -> world switch */
+
 static uint8_t* do_lookup(uint32_t itemId, void* itemDb) {
     int i;
-    (void)itemDb;
     if (null_mode && itemId == SWORD) return NULL;
+    if (itemDb == db_menu) return NULL; /* the menu db is empty */
     for (i = 0; i < 4; ++i)
         if (table[i].id == itemId) return table[i].info;
     return NULL;
 }
 
 /* Called by the fake ItemInfoLookup prologue: helper(db+0x38, &itemId) ->
-   pointer to a slot holding the ItemInfo*, or to a NULL slot. */
+   pointer to a slot holding the ItemInfo*, or to a NULL slot. The db
+   arrives as db+0x38 (the prologue's lea), so recover it before the lookup:
+   the menu db holds nothing, the in-world db holds the items. */
 static uint8_t** fake_lookup_helper(void* db38, uint32_t* itemId) {
     static uint8_t* slot;
-    (void)db38;
-    slot = do_lookup(*itemId, NULL);
+    void* itemDb = (void*)((uintptr_t)db38 - 0x38);
+    slot = do_lookup(*itemId, itemDb);
     return &slot;
 }
 
@@ -135,8 +153,23 @@ static unsigned char* fake_lookup;
 
 static void frame(void) {
     ((LoopFn)code)(app);
-    /* The HUD looks items up all the time: teach the probe the itemDb. */
-    ((LookupFn)fake_lookup)(WOOD, (void*)0x12340000);
+}
+
+/* The HUD looks items up all the time, on its own thread: teach the probe
+   the itemDb. Before the client is ready it passes the menu db; after, the
+   in-world db. Runs on a different thread from the frames, so the probe's
+   [thread] line must show the two threads differ. Paused across the
+   menu -> world switch so no call ever happens with the menu db while the
+   client is ready, or with the in-world db while it is not. */
+static DWORD WINAPI worker_thread(void* unused) {
+    (void)unused;
+    while (!stop_worker) {
+        if (!InterlockedCompareExchange(&worker_paused, 0, 0))
+            ((LookupFn)fake_lookup)(WOOD,
+                InterlockedCompareExchange(&in_world, 0, 0) ? db_world : db_menu);
+        Sleep(1);
+    }
+    return 0;
 }
 
 static unsigned frames(unsigned milliseconds) {
@@ -152,7 +185,7 @@ static unsigned frames(unsigned milliseconds) {
 
 static char* read_log(void) {
     static char text[1 << 20];
-    FILE* file = fopen("phase-d-idprobe.log", "rb");
+    FILE* file = fopen("phase-d-idprobe-0.2.0.log", "rb");
     size_t size;
     if (!file) return NULL;
     size = fread(text, 1, sizeof(text) - 1, file);
@@ -190,6 +223,7 @@ int main(int argc, char** argv) {
     char value[32];
     const char* cursor;
     char* log;
+    HANDLE worker = NULL;
     unsigned total_frames = 0;
     int32_t displacement;
 
@@ -247,7 +281,12 @@ int main(int argc, char** argv) {
 
     snprintf(value, sizeof(value), "%llx", (unsigned long long)(uintptr_t)&addresses);
     SetEnvironmentVariableA("PHASE_D_TEST_HOST", value);
-    DeleteFileA("phase-d-idprobe.log");
+    DeleteFileA("phase-d-idprobe-0.2.0.log");
+    worker = CreateThread(NULL, 0, worker_thread, NULL, 0, NULL);
+    if (!worker) {
+        printf("could not start the lookup worker thread\n");
+        return 2;
+    }
     if (!LoadLibraryA(argv[1])) {
         printf("could not load %s (%lu)\n", argv[1], GetLastError());
         return 2;
@@ -255,8 +294,17 @@ int main(int argc, char** argv) {
 
     Sleep(400);                               /* hooks installed, no frames yet */
     total_frames += frames(400);              /* frames, but no client (menus) */
+    InterlockedExchange(&worker_paused, 1);   /* hold lookups across the switch */
+    Sleep(20);                                /* let any in-flight lookup finish */
     put64(ui, 0x1b8, (uint64_t)(uintptr_t)client);
+    total_frames += frames(200);              /* let the UI hook capture the client */
+    InterlockedExchange(&in_world, 1);        /* the game now passes the in-world db */
+    InterlockedExchange(&worker_paused, 0);   /* resume lookups */
     total_frames += frames(2500);             /* in the world: db learned, lookups run */
+    InterlockedExchange(&stop_worker, 1);
+    WaitForSingleObject(worker, 5000);
+    CloseHandle(worker);
+    Sleep(300);                               /* let the probe thread log the results */
 
     log = read_log();
     if (!log) { printf("no log\n"); return 1; }
@@ -278,9 +326,26 @@ int main(int argc, char** argv) {
     cursor = expect_after(cursor, "[callback] first UiCommandLoop call seen");
     cursor = expect_after(cursor, "[wait] UI+0x1b8 client pointer is null");
     cursor = expect_after(cursor, "[client] ready app=0x");
-    /* [db] is logged when the game first calls ItemInfoLookup, which is
-       before the client is set; assert it unanchored. */
-    expect_after(log, "[db] itemDb learned: 0x12340000");
+    /* [db] first is logged when the game first calls ItemInfoLookup, which
+       is before the client is set; assert it unanchored. */
+    expect_after(log, "[db] first itemDb: 0x12340000 (game call ");
+    expect_after(log, ", client null)");
+    cursor = expect_after(cursor, "[db] in-world itemDb: 0x56780000 (game call ");
+    cursor = expect_after(cursor, ", client ready)");
+    cursor = expect_after(cursor, "[dbset] distinct itemDb pointers seen: 2 "
+                                  "(stored 2, beyond cap 0)");
+    cursor = expect_after(cursor, "[dbset] 0x12340000 first seen at game call ");
+    cursor = expect_after(cursor, ", client null");
+    cursor = expect_after(cursor, "[dbset] 0x56780000 first seen at game call ");
+    cursor = expect_after(cursor, ", client ready");
+    cursor = expect_after(cursor, "[sample] id=0x2b0cf1d5 db=0x56780000 game "
+                                  "returned non-NULL");
+    cursor = expect_after(cursor, "[replay] id=0x2b0cf1d5 db=0x56780000 game "
+                                  "returned 0x");
+    cursor = expect_after(cursor, "; replay returned 0x");
+    cursor = expect_after(cursor, " PASS (same pointer)");
+    cursor = expect_after(cursor, "[thread] ui thread=");
+    cursor = expect_after(cursor, "(different)");
     cursor = expect_after(cursor, "[item] 0x2b0cf1d5 Material_T1_Wood_Logs: info=0x");
     cursor = expect_after(cursor, "debug=\"Material_T1_Wood_Logs\" maxStack=250 "
                                   "catalog=250 PASS");
